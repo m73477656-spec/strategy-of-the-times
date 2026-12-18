@@ -178,7 +178,10 @@ async function onSignOut(): Promise<void> {
 }
 
 async function refreshSaves(): Promise<void> {
-  if (!authState.user) return;
+  if (!authState.user) {
+    saves = [];
+    return;
+  }
   saves = await listGameSaves(authState.user.id);
 }
 
@@ -216,14 +219,16 @@ async function onDeleteSave(saveId: string): Promise<void> {
 async function bootstrap(): Promise<void> {
   render();
 
-  const unsubscribe = subscribeToAuthChanges(async (nextState) => {
+  const unsubscribe = subscribeToAuthChanges((nextState) => {
     authState = nextState;
-    try {
-      await refreshSaves();
-    } catch (error) {
-      console.error("Не удалось загрузить сохранения:", error);
-    }
-    render();
+    // Leave the auth callback before issuing Data API requests.
+    void Promise.resolve()
+      .then(refreshSaves)
+      .then(render)
+      .catch((error: unknown) => {
+        console.error("Не удалось загрузить сохранения:", error);
+        render();
+      });
   });
 
   try {
