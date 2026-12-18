@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "data": {
+    "name": "Natural Earth — Admin 0 Countries",
+    "version": "5.1.1",
+    "source": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson",
+    "official_download": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/",
+    "license": "Public domain",
+    "features": 177,
+    "note": "Small-scale generalized world boundaries. Not suitable as the final province geometry. Some microstates and small islands are omitted or generalized at 1:110m."
+  },
+  "earth_texture": {
+    "name": "NASA Blue Marble — seamless Earth image mosaic",
+    "dimensions": "2048x1024",
+    "source": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a002900/a002915/bluemarble-2048.png",
+    "information": "https://science.nasa.gov/svs/blue-marble-a-seamless-image-mosaic-of-the-earth-wms/",
+    "credit": "NASA GSFC Scientific Visualization Studio; imagery based largely on MODIS, with topographic shading based on USGS GTOPO30.",
+    "note": "Loaded from NASA's asset host at runtime; no commercial map-tile API or API key is used."
+  }
+}
