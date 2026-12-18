@@ -291,7 +291,11 @@ async function loadCountries() {
 
   state.countries = collection.features
     .filter(feature => feature?.geometry && ["Polygon", "MultiPolygon"].includes(feature.geometry.type))
-    .map(feature => ({ ...feature, __kind: "country" }));
+    .map((feature, index) => ({
+      ...feature,
+      id: `country:${getIso3(feature) ?? getCountryName(feature)}:${index}`,
+      __kind: "country"
+    }));
 
   populateCountryOptions();
   updatePolygonLayer();
@@ -419,7 +423,12 @@ function normalizeProvinceFeatures(features, countryFeature) {
   if (!Array.isArray(features)) return [];
   return features
     .filter(feature => feature?.geometry && ["Polygon", "MultiPolygon"].includes(feature.geometry.type))
-    .map(feature => ({ ...feature, __kind: "province", __countryFeature: countryFeature }))
+    .map((feature, index) => ({
+      ...feature,
+      id: `province:${getIso3(countryFeature) ?? getCountryName(countryFeature)}:${firstValue(feature.properties ?? {}, ["shapeID", "shapeISO", "shapeID_1", "ISO_1", "GID_1"]) ?? getProvinceName(feature)}:${index}`,
+      __kind: "province",
+      __countryFeature: countryFeature
+    }))
     .sort((a, b) => getProvinceName(a).localeCompare(getProvinceName(b), "ru"));
 }
 
