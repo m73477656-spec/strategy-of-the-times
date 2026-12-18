@@ -4,7 +4,7 @@ Browser-first grand strategy prototype. The current implementation is the first 
 
 ## Run locally
 
-The project is static and does not require a build step or npm dependencies.
+The project is static and has no runtime npm dependencies or build step. Node.js is used only for optional data checks.
 
 ```bash
 python -m http.server 8080
@@ -42,7 +42,7 @@ Do not open `index.html` through `file://`: ES modules and local GeoJSON require
 
 ## Credits and sources
 
-- **Country boundaries:** [Natural Earth 1:50m Admin 0 Countries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/) — public domain. The local file and exact metadata are in `data/sources.json`.
+- **Country boundaries:** [Natural Earth 1:50m Admin 0 Countries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) — public domain. The local file and exact metadata are in `data/sources.json`.
 - **Earth texture:** NASA GSFC Scientific Visualization Studio, [Blue Marble — A Seamless Image Mosaic of the Earth](https://science.nasa.gov/svs/blue-marble-a-seamless-image-mosaic-of-the-earth-wms/). The page documents the imagery source and credits.
 - **3D renderer:** [Three.js](https://threejs.org/) — MIT License.
 
