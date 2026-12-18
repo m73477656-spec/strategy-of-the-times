@@ -9,7 +9,8 @@ const COUNTRY_DATA_URL =
 const EARTH_TEXTURE_URL =
   'https://eoimages.gsfc.nasa.gov/images/imagerecords/74000/74218/world.topo.bathy.200401.3x5400x2700.jpg';
 
-const SUBDIVISIONS_PER_TRIANGLE = 4;
+const MIN_TRIANGLE_SUBDIVISIONS = 4;
+const MAX_TRIANGLE_SUBDIVISIONS = 16;
 const MAX_PIXEL_RATIO = 1.75;
 const SELECTED_COLOR = 0xffd27a;
 const BORDER_COLOR = 0xb9cbd8;
@@ -131,8 +132,6 @@ function subdivideToSphere(shapeGeometry) {
 
   const positions = [];
   const indices = [];
-  const steps = SUBDIVISIONS_PER_TRIANGLE;
-
   for (let triangle = 0; triangle < sourceIndices.length; triangle += 3) {
     const aIndex = sourceIndices[triangle];
     const bIndex = sourceIndices[triangle + 1];
@@ -141,6 +140,15 @@ function subdivideToSphere(shapeGeometry) {
     const a = [sourcePositions.getX(aIndex), sourcePositions.getY(aIndex)];
     const b = [sourcePositions.getX(bIndex), sourcePositions.getY(bIndex)];
     const c = [sourcePositions.getX(cIndex), sourcePositions.getY(cIndex)];
+    const triangleSpan = Math.max(
+      Math.abs(a[0] - b[0]), Math.abs(a[0] - c[0]), Math.abs(b[0] - c[0]),
+      Math.abs(a[1] - b[1]), Math.abs(a[1] - c[1]), Math.abs(b[1] - c[1]),
+    );
+    const steps = THREE.MathUtils.clamp(
+      Math.ceil(triangleSpan / 4),
+      MIN_TRIANGLE_SUBDIVISIONS,
+      MAX_TRIANGLE_SUBDIVISIONS,
+    );
 
     const grid = [];
     for (let row = 0; row <= steps; row += 1) {
