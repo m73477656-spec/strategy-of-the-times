@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070d18" />
+  <meta name="description" content="Strategy of the Times — интерактивный политический глобус." />
+  <title>Strategy of the Times — World Map</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://assets.science.nasa.gov" crossorigin />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="globe-mount" aria-label="Интерактивный глобус Земли"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Strategy of the Times">
+        <span class="brand-mark">ST</span>
+        <span class="brand-copy">
+          <strong>STRATEGY OF THE TIMES</strong>
+          <small>GLOBAL MAP PROTOTYPE</small>
+        </span>
+      </a>
+      <div class="topbar-status">
+        <span class="status-light"></span>
+        <span id="load-status">Загрузка карты…</span>
+      </div>
+    </header>
+
+    <aside class="panel panel-left">
+      <div class="eyebrow">WORLD ATLAS / 01</div>
+      <h1>Политическая карта</h1>
+      <p class="panel-description">Реальная поверхность Земли и независимый полупрозрачный слой государственных границ.</p>
+
+      <label class="field-label" for="country-search">Найти государство</label>
+      <div class="search-row">
+        <input id="country-search" list="country-list" type="search" placeholder="Название или ISO-код" autocomplete="off" />
+        <datalist id="country-list"></datalist>
+        <button id="search-button" class="icon-button" type="button" aria-label="Найти государство">⌕</button>
+      </div>
+
+      <div class="panel-divider"></div>
+      <div class="section-label">ВЫБРАННАЯ ТЕРРИТОРИЯ</div>
+      <div class="selected-country">
+        <div class="selected-indicator"></div>
+        <div>
+          <strong id="country-name">Не выбрано</strong>
+          <span id="country-meta">Нажмите на страну на глобусе</span>
+        </div>
+      </div>
+      <div class="country-facts">
+        <div><span>Регион</span><strong id="country-region">—</strong></div>
+        <div><span>ISO alpha-3</span><strong id="country-iso">—</strong></div>
+        <div><span>Внутренний ID</span><strong id="country-id">—</strong></div>
+      </div>
+      <button id="clear-selection" class="text-button" type="button">Снять выделение</button>
+    </aside>
+
+    <aside class="panel panel-right">
+      <div class="eyebrow">MAP LAYERS</div>
+      <h2>Слои карты</h2>
+      <label class="toggle-row">
+        <span><i class="layer-dot terrain"></i>Рельеф и поверхность</span>
+        <input id="toggle-terrain" type="checkbox" checked />
+      </label>
+      <label class="toggle-row">
+        <span><i class="layer-dot countries"></i>Оболочка государств</span>
+        <input id="toggle-countries" type="checkbox" checked />
+      </label>
+      <label class="toggle-row">
+        <span><i class="layer-dot borders"></i>Государственные границы</span>
+        <input id="toggle-borders" type="checkbox" checked />
+      </label>
+      <div class="panel-divider"></div>
+      <div class="section-label">НАВИГАЦИЯ</div>
+      <button id="reset-view" class="wide-button" type="button">Сбросить положение глобуса</button>
+      <p class="small-note">ЛКМ — вращение · Колесо — масштаб · Клик — выбор государства</p>
+    </aside>
+
+    <div class="bottom-hud">
+      <div class="coordinate-readout" id="coordinate-readout">LAT — / LON —</div>
+      <div class="map-caption">
+        <span class="caption-line"></span>
+        <span>EARTH / ADMINISTRATIVE BOUNDARIES</span>
+      </div>
+      <div class="bottom-right">MVP · GLOBAL OVERVIEW</div>
+    </div>
+
+    <div id="error-message" class="error-message" role="alert" hidden></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
