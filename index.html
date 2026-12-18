@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08111d" />
+    <meta
+      name="description"
+      content="Epochs of Nations — браузерная глобальная стратегия с интерактивной политической картой мира."
+    />
+    <title>Epochs of Nations — Global Strategy</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Epochs of Nations">
+          <span class="brand-mark">ST</span>
+          <span>
+            <strong>EPOCHS OF NATIONS</strong>
+            <small>GLOBAL STRATEGY SIMULATION</small>
+          </span>
+        </a>
+        <div class="topbar-meta">
+          <span class="live-dot"></span>
+          <span>WORLD MAP PROTOTYPE</span>
+          <span class="version">0.1.0</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="map-stage" aria-label="Интерактивный глобус">
+          <div id="globe-container" class="globe-container"></div>
+          <div class="map-vignette" aria-hidden="true"></div>
+
+          <div class="map-heading">
+            <span class="eyebrow">EARTH / POLITICAL VIEW</span>
+            <h1>Мировая карта</h1>
+            <p>Выберите государство, чтобы посмотреть его данные.</p>
+          </div>
+
+          <div class="map-controls" aria-label="Управление глобусом">
+            <button id="reset-view" class="icon-button" type="button" title="Сбросить вид" aria-label="Сбросить вид">
+              <span aria-hidden="true">⌖</span>
+            </button>
+            <div class="zoom-controls">
+              <button id="zoom-in" class="icon-button" type="button" title="Приблизить" aria-label="Приблизить">+</button>
+              <button id="zoom-out" class="icon-button" type="button" title="Отдалить" aria-label="Отдалить">−</button>
+            </div>
+          </div>
+
+          <div class="map-footer">
+            <span id="map-status"><span class="status-spinner"></span> Загрузка карты…</span>
+            <span class="map-hint">ЛКМ — вращение · Колесо — масштаб · Клик — выбрать страну</span>
+          </div>
+        </section>
+
+        <aside class="country-panel" aria-live="polite">
+          <div class="panel-topline">
+            <span class="eyebrow">COUNTRY INSPECTOR</span>
+            <span class="panel-indicator">01 / 01</span>
+          </div>
+
+          <div id="country-empty" class="country-empty">
+            <div class="empty-globe" aria-hidden="true">◎</div>
+            <h2>Государство не выбрано</h2>
+            <p>Нажмите на любую страну на глобусе. Её территория подсветится, а здесь появится доступная информация.</p>
+          </div>
+
+          <div id="country-details" class="country-details" hidden>
+            <div id="country-swatch" class="country-swatch"></div>
+            <span class="eyebrow">SELECTED COUNTRY</span>
+            <h2 id="country-name">—</h2>
+            <p id="country-formal-name" class="formal-name"></p>
+            <div class="detail-divider"></div>
+            <dl class="country-facts">
+              <div>
+                <dt>Код территории</dt>
+                <dd id="country-code">—</dd>
+              </div>
+              <div>
+                <dt>Регион</dt>
+                <dd id="country-region">—</dd>
+              </div>
+              <div>
+                <dt>Население (оценка)</dt>
+                <dd id="country-population">—</dd>
+              </div>
+              <div>
+                <dt>Площадь</dt>
+                <dd id="country-area">—</dd>
+              </div>
+            </dl>
+            <p class="data-note">Справочные значения Natural Earth. Это картографические данные, а не окончательная политическая классификация.</p>
+          </div>
+
+          <div class="panel-bottom">
+            <div class="legend-row"><span class="legend-fill"></span><span>Государственные границы</span></div>
+            <div class="legend-row"><span class="legend-selected"></span><span>Выбранная территория</span></div>
+            <p id="country-count">Страны: загружаются…</p>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="app-footer">
+        <span>EPOCHS OF NATIONS <span class="muted">/ GLOBAL STRATEGY</span></span>
+        <span>THREE.JS · NATURAL EARTH · NASA BLUE MARBLE</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
