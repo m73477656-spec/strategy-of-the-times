@@ -318,7 +318,7 @@ export class GlobeApp {
 
     for (const feature of this.features) {
       const selected = this.selectedFeature && feature.properties.id === this.selectedFeature.properties.id;
-      const fill = selected ? 'rgba(83, 177, 245, 0.50)' : rgbaFromHsl(countryColor(feature), 0.31);
+      const fill = this.showCountries ? (selected ? 'rgba(83, 177, 245, 0.50)' : rgbaFromHsl(countryColor(feature), 0.31)) : 'rgba(0, 0, 0, 0)';
       const border = selected ? 'rgba(235, 248, 255, 0.98)' : 'rgba(222, 237, 250, 0.68)';
       const width = selected ? 2.4 : 1.05;
       for (const polygon of featurePolygons(feature)) {
