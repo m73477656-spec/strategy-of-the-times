@@ -1,0 +1,28 @@
+name: Web prototype checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/browser-earth-globe]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Build production site
+        run: npm run build
