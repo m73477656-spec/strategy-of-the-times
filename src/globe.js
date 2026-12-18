@@ -7,7 +7,7 @@ const COUNTRY_BORDER_RADIUS = 1.012;
 const COUNTRY_DATA_URL =
   'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson';
 const EARTH_TEXTURE_URL =
-  'https://eoimages.gsfc.nasa.gov/images/imagerecords/74000/74218/world.topo.bathy.200401.3x5400x2700.jpg';
+  'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/january/world.topo.bathy.200401.3x5400x2700.jpg';
 
 const MIN_TRIANGLE_SUBDIVISIONS = 4;
 const MAX_TRIANGLE_SUBDIVISIONS = 16;
