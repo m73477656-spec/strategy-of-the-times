@@ -1,6 +1,6 @@
-# Strategy of the Times
+# Epochs of Nations
 
-Browser-based grand strategy prototype. The first implementation milestone is an interactive Earth globe with a realistic global texture and a semi-transparent political country layer.
+Browser-based grand strategy prototype for **Epochs of Nations**. The first implementation milestone is an interactive Earth globe with a realistic global texture and a semi-transparent political country layer.
 
 ## Current milestone: Globe + country selection
 
