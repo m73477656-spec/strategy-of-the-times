@@ -28,13 +28,13 @@ Do not open `index.html` through `file://`: ES modules and local GeoJSON require
 - **Renderer:** Three.js 0.187.0 (MIT), pinned through jsDelivr import maps.
 - **Earth surface:** NASA Blue Marble 2048×1024 image.
 - **Political overlay:** a transparent CanvasTexture on a slightly elevated sphere. The overlay is generated locally from the bundled GeoJSON; country fill and boundary visibility are independent.
-- **Country data:** Natural Earth 1:110m Admin-0 Countries, reduced to stable internal IDs, ISO codes, names and map label coordinates.
+- **Country data:** Natural Earth 1:50m Admin-0 Countries, reduced to stable internal IDs, ISO codes, names and map label coordinates.
 - **Picking:** raycast to the Earth sphere, convert the hit point to longitude/latitude, then test the point against GeoJSON Polygon/MultiPolygon rings (including holes and date-line longitude unwrapping).
 - **Hosting:** static hosting such as GitHub Pages; no backend, map provider session or API key is required.
 
 ## Data and visual limitations
 
-- Natural Earth 1:110m is generalized for global-scale viewing. It is suitable for the first country-level globe, not for province creation or detailed borders.
+- Natural Earth 1:50m is generalized for global-scale viewing. It is suitable for the first country-level globe, not for province creation or detailed borders.
 - Some small islands and microstates are absent or visually simplified at this scale. Replace or supplement this layer with a more detailed, audited source before building provinces.
 - Country colouring is illustrative and deterministic, not a statement of political recognition. The dataset uses Natural Earth's cartographic interpretation; contested boundaries need a project policy later.
 - The texture is requested from NASA's public asset host when the page loads. An approximate local canvas fallback is shown if the remote texture is unavailable.
@@ -42,7 +42,7 @@ Do not open `index.html` through `file://`: ES modules and local GeoJSON require
 
 ## Credits and sources
 
-- **Country boundaries:** [Natural Earth 1:110m Admin 0 Countries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/) — public domain. The local file and exact metadata are in `data/sources.json`.
+- **Country boundaries:** [Natural Earth 1:50m Admin 0 Countries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/) — public domain. The local file and exact metadata are in `data/sources.json`.
 - **Earth texture:** NASA GSFC Scientific Visualization Studio, [Blue Marble — A Seamless Image Mosaic of the Earth](https://science.nasa.gov/svs/blue-marble-a-seamless-image-mosaic-of-the-earth-wms/). The page documents the imagery source and credits.
 - **3D renderer:** [Three.js](https://threejs.org/) — MIT License.
 
