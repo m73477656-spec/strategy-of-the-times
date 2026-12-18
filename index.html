@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111b">
+  <meta name="description" content="Интерактивный политический глобус с реальной спутниковой текстурой, границами государств и провинций.">
+  <title>Strategy of the Times — World Map</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://assets.science.nasa.gov" crossorigin>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://www.geoboundaries.org" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Strategy of the Times — главная">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <strong>STRATEGY <i>OF THE TIMES</i></strong>
+          <small>ГЛОБАЛЬНАЯ СТРАТЕГИЧЕСКАЯ КАРТА</small>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="system-indicator"><span class="indicator-dot"></span> ГЕОДАННЫЕ ПОДКЛЮЧЕНЫ</span>
+        <button class="quiet-button" id="reset-view" type="button" title="Вернуться к виду всего мира">
+          <span aria-hidden="true">◎</span> Весь мир
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="map-stage" aria-label="Интерактивный трёхмерный глобус">
+        <div id="globe" class="globe-canvas" aria-label="Глобус Земли. Нажмите на страну, чтобы открыть провинции." role="img"></div>
+        <div class="map-vignette" aria-hidden="true"></div>
+
+        <div class="map-toolbar">
+          <form class="search-box" id="country-form" role="search">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="country-search" type="search" list="country-options" autocomplete="off" placeholder="Найти страну или ISO-код…" aria-label="Найти страну">
+            <datalist id="country-options"></datalist>
+            <button type="submit" aria-label="Найти">↵</button>
+          </form>
+          <div class="layer-switch" role="group" aria-label="Режим отображения">
+            <button id="political-mode" class="layer-button is-active" type="button" aria-pressed="true">Политическая</button>
+            <button id="surface-mode" class="layer-button" type="button" aria-pressed="false">Только поверхность</button>
+          </div>
+        </div>
+
+        <div class="map-caption map-caption-left">
+          <span class="caption-kicker">ПРОЕКЦИЯ</span>
+          <strong>ГЛОБАЛЬНЫЙ МАСШТАБ</strong>
+          <span>WGS 84 · 3D SPHERICAL VIEW</span>
+        </div>
+
+        <div class="map-caption map-caption-right">
+          <span class="caption-kicker">СЛОИ КАРТЫ</span>
+          <span><i class="legend-country"></i> Государственные границы</span>
+          <span><i class="legend-province"></i> Административные границы</span>
+        </div>
+
+        <div class="map-status" id="map-status" role="status" aria-live="polite">
+          <span class="status-pulse"></span> Загрузка географических данных…
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="Информация о выбранной территории">
+        <div class="panel-header">
+          <div class="panel-overline"><span class="overline-line"></span><span id="panel-kicker">ОБЗОР МИРА</span></div>
+          <div class="panel-index" id="panel-index">GLOBAL / 00</div>
+        </div>
+
+        <div class="selection-block">
+          <div class="selection-eyebrow" id="selection-eyebrow">ГЛОБАЛЬНЫЙ МАСШТАБ</div>
+          <h1 id="selection-title">Выберите страну</h1>
+          <p id="selection-description">Вращайте глобус и нажмите на государство, чтобы открыть его административное деление первого уровня.</p>
+        </div>
+
+        <div class="stat-grid" id="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">СТРАНЫ / ТЕРРИТОРИИ</span>
+            <strong id="country-count">—</strong>
+            <small>в наборе данных</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">СЛОЙ РЕГИОНОВ</span>
+            <strong id="province-count">—</strong>
+            <small>после выбора страны</small>
+          </div>
+        </div>
+
+        <section class="division-section">
+          <div class="section-heading">
+            <div>
+              <span class="section-overline">АДМИНИСТРАТИВНАЯ СТРУКТУРА</span>
+              <h2 id="division-title">Провинции и регионы</h2>
+            </div>
+            <span class="division-count" id="division-badge">ADM 1</span>
+          </div>
+          <div id="province-list" class="province-list">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">⌖</span>
+              <p>Выберите страну на глобусе или через поиск.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="panel-footer">
+          <div class="source-status" id="source-status">
+            <span class="source-dot"></span>
+            <span>Ожидание геоданных</span>
+          </div>
+          <p>Границы отображаются как картографический справочный слой. Спорные территории зависят от источника данных.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>STRATEGY OF THE TIMES <span class="footer-separator">/</span> MAP PROTOTYPE 0.1</span>
+      <span>Спутниковая основа: NASA Blue Marble · Политические границы: Natural Earth / geoBoundaries</span>
+    </footer>
+  </div>
+
+  <noscript>Для работы интерактивного глобуса необходимо включить JavaScript.</noscript>
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
