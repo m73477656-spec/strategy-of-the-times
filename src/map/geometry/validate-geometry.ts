@@ -70,6 +70,48 @@ class GeometryDataError extends Error {
   }
 }
 
+class GeometryDataTypeError extends TypeError {
+  readonly code: GeometryValidationError["code"];
+  readonly path: string;
+
+  constructor(
+    code: GeometryValidationError["code"],
+    path: string,
+    message: string
+  ) {
+    super(message);
+    this.name = "GeometryDataTypeError";
+    this.code = code;
+    this.path = path;
+  }
+}
+
+class GeometryDataRangeError extends RangeError {
+  readonly code: GeometryValidationError["code"];
+  readonly path: string;
+
+  constructor(
+    code: GeometryValidationError["code"],
+    path: string,
+    message: string
+  ) {
+    super(message);
+    this.name = "GeometryDataRangeError";
+    this.code = code;
+    this.path = path;
+  }
+}
+
+function isGeometryDataError(
+  error: unknown
+): error is GeometryDataError | GeometryDataTypeError | GeometryDataRangeError {
+  return (
+    error instanceof GeometryDataError ||
+    error instanceof GeometryDataTypeError ||
+    error instanceof GeometryDataRangeError
+  );
+}
+
 const COORDINATE_EPSILON = 1e-10;
 const GEOMETRY_EPSILON = 1e-12;
 const EARTH_MEAN_RADIUS_METRES = 6_371_008.8;
@@ -87,7 +129,7 @@ function normalizePosition(value: unknown, path: string): Position {
     !Number.isFinite(value[0]) ||
     !Number.isFinite(value[1])
   ) {
-    throw new GeometryDataError(
+    throw new GeometryDataTypeError(
       "invalid-coordinate",
       path,
       "A position must contain finite numeric longitude and latitude values."
@@ -98,7 +140,7 @@ function normalizePosition(value: unknown, path: string): Position {
   const latitude: number = value[1];
 
   if (longitude < -180 || longitude > 180) {
-    throw new GeometryDataError(
+    throw new GeometryDataRangeError(
       "longitude-out-of-range",
       path,
       "Longitude must be within the WGS84 range [-180, 180]."
@@ -106,7 +148,7 @@ function normalizePosition(value: unknown, path: string): Position {
   }
 
   if (latitude < -90 || latitude > 90) {
-    throw new GeometryDataError(
+    throw new GeometryDataRangeError(
       "latitude-out-of-range",
       path,
       "Latitude must be within the WGS84 range [-90, 90]."
@@ -481,7 +523,7 @@ export function validateGeometry(value: unknown): GeometryValidationResult {
   try {
     geometry = normalizeGeometry(value);
   } catch (error) {
-    if (error instanceof GeometryDataError) {
+    if (isGeometryDataError(error)) {
       return Object.freeze({
         valid: false,
         errors: Object.freeze([{
