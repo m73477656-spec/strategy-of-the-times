@@ -5,17 +5,17 @@ import {
   createCampaign,
   getSnapshot,
   submitCommand
-} from "../../../../src/simulation";
+} from "../../../src/simulation";
 import {
   toActorId,
   toCampaignId,
   toCommandId,
   toCountryId,
   toIdempotencyKey
-} from "../../../../src/simulation/domain/ids";
-import type { ActorKnowledgeEntry } from "../../../../src/simulation/domain/actor-knowledge";
-import type { SetTaxRateCommand } from "../../../../src/simulation/core/commands";
-import type { WorldState } from "../../../../src/simulation/domain/world-state";
+} from "../../../src/simulation/domain/ids";
+import type { ActorKnowledgeEntry } from "../../../src/simulation/domain/actor-knowledge";
+import type { SetTaxRateCommand } from "../../../src/simulation/core/commands";
+import type { WorldState } from "../../../src/simulation/domain/world-state";
 
 interface TestCountryState {
   readonly taxRateBasisPoints: number;
@@ -197,7 +197,7 @@ describe("public headless campaign API", () => {
 
   it("keeps the engine module graph free from UI and platform dependencies", async () => {
     const sources = import.meta.glob(
-      "../../../../src/simulation/**/*.ts",
+      "../../../src/simulation/**/*.ts",
       { eager: true, query: "?raw", import: "default" }
     ) as Record<string, string>;
 
