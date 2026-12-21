@@ -23,8 +23,7 @@ export interface WorldFeatureCollection {
   readonly features: readonly WorldFeature[];
 }
 
-const WORLD_DATA_URL =
-  "https://raw.githubusercontent.com/m73477656-spec/strategy-of-the-times/5dc7497f54258ee634840057aa29f98920d20ee7/data/countries.geojson";
+const WORLD_DATA_URL = "/data/countries.geojson";
 
 export async function loadWorldFeatures(signal?: AbortSignal): Promise<WorldFeatureCollection> {
   const response = await fetch(WORLD_DATA_URL, { signal, cache: "force-cache" });
