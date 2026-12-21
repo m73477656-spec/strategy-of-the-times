@@ -37,7 +37,9 @@ export function attachSimulationWorker(
   scope: WorkerScopePort,
   engine: WorkerEnginePort
 ): AttachedSimulationWorker {
-  const router = createWorkerMessageRouter(engine);
+  const router = createWorkerMessageRouter(engine, (message) => {
+    scope.postMessage(message);
+  });
   let disposed = false;
 
   async function handleMessage(
@@ -49,7 +51,10 @@ export function attachSimulationWorker(
 
     const responses = await router.handle(message);
     for (const response of responses) {
-      scope.postMessage(response);
+      // Tick progress is posted as each tick commits by the router callback.
+      if (response.type !== "TICK_PROGRESS") {
+        scope.postMessage(response);
+      }
     }
     return responses;
   }

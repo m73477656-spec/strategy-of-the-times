@@ -151,7 +151,8 @@ function requireRevision(
 
 
 export function createWorkerMessageRouter(
-  engine: WorkerEnginePort
+  engine: WorkerEnginePort,
+  onProgressResponse?: (response: WorkerResponse) => void
 ): WorkerMessageRouter {
   let activeSession: WorkerSessionPort | null = null;
   let latestSnapshot: WorkerSnapshot | null = null;
@@ -255,18 +256,18 @@ export function createWorkerMessageRouter(
 
           const progressResponses: WorkerResponse[] = [];
           await session.advanceTicks(request, (progress) => {
-            progressResponses.push(
-              response({
-                protocolVersion: 1,
-                type: "TICK_PROGRESS",
-                requestId: request.requestId,
-                campaignId: session.campaignId,
-                day: progress.day,
-                revision: progress.revision,
-                completedTicks: progress.completedTicks,
-                totalTicks: progress.totalTicks
-              })
-            );
+            const progressResponse = response({
+              protocolVersion: 1,
+              type: "TICK_PROGRESS",
+              requestId: request.requestId,
+              campaignId: session.campaignId,
+              day: progress.day,
+              revision: progress.revision,
+              completedTicks: progress.completedTicks,
+              totalTicks: progress.totalTicks
+            });
+            progressResponses.push(progressResponse);
+            onProgressResponse?.(progressResponse);
           });
 
           return Object.freeze(progressResponses);
