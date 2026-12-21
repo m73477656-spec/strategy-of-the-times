@@ -56,12 +56,15 @@ describe("reproducible 2025 world package", () => {
       geometry: {
         status: "validated",
         artifactCount: 1,
+        featureCount: 1,
+        vertexCount: 4,
         artifacts: [
           {
             artifactId: "geometry.fixture",
             sourceId: "geoboundaries.gbopen.gb70",
-            filePath: "geometry/adm2.geojson",
-            sha256: "a".repeat(64),
+            sourceFileSha256: "a".repeat(64),
+            artifactPath: "geometry/adm2.geojson",
+            artifactSha256: "b".repeat(64),
             transformationVersion: "geometry-normalize-v1",
             featureCount: 1,
             vertexCount: 4
