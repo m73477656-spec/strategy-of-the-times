@@ -43,7 +43,7 @@ Create `src/persistence/save-format/schema.ts`, `serialize.ts`, `deserialize.ts`
 **Interfaces:**
 Define `CampaignSaveV1` with schema/engine/ruleset/data versions, snapshot, event cursor, command log, RNG state and content manifest refs.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/serialization.test.ts` for: `round_trip_preserves_state_hash`;  `rejects_unknown_major_version`;  `rejects_missing_content_manifest`;  `serialized_payload_has_no_runtime_objects`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/serialization.test.ts` covering: `round_trip_preserves_state_hash`, `rejects_unknown_major_version`, `rejects_missing_content_manifest`, `serialized_payload_has_no_runtime_objects`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `src/persistence/indexeddb/database.ts`, `campaign-repository.ts`, and fa
 **Interfaces:**
 Export `saveCampaign`, `loadCampaign`, `listCampaigns`, `deleteCampaign`; use transactions and atomic revision updates.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/indexeddb.test.ts` for: `save_then_load_returns_same_revision`;  `transaction_failure_keeps_previous_save`;  `concurrent_revision_conflict_creates_copy`;  `delete_is_scoped_to_campaign`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/indexeddb.test.ts` covering: `save_then_load_returns_same_revision`, `transaction_failure_keeps_previous_save`, `concurrent_revision_conflict_creates_copy`, `delete_is_scoped_to_campaign`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `src/persistence/snapshot-store.ts`, `event-store.ts`, `compression.ts`, 
 **Interfaces:**
 Store periodic compressed snapshots plus append-only event/command segments; maintain sequence and checksum.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/snapshot-store.test.ts` for: `event_sequence_is_monotonic`;  `checksum_detects_corruption`;  `snapshot_plus_events_reconstructs_hash`;  `compression_round_trip_is_lossless`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/snapshot-store.test.ts` covering: `event_sequence_is_monotonic`, `checksum_detects_corruption`, `snapshot_plus_events_reconstructs_hash`, `compression_round_trip_is_lossless`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/persistence/migrations/registry.ts`, versioned migration modules and
 **Interfaces:**
 Export `migrateSave(save, targetVersion)` as pure function; each migration has pre/post schema and deterministic transform.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/migrations/migrations.test.ts` for: `migration_chain_is_ordered`;  `migration_does_not_mutate_input`;  `unsupported_future_version_is_read_only`;  `migrated_save_round_trip_hash_matches_expected_fixture`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/persistence/migrations/migrations.test.ts` covering: `migration_chain_is_ordered`, `migration_does_not_mutate_input`, `unsupported_future_version_is_read_only`, `migrated_save_round_trip_hash_matches_expected_fixture`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `src/persistence/recovery.ts`, `src/persistence/import-export.ts`, and br
 **Interfaces:**
 Recover from last committed snapshot after worker crash; import validates schema/content compatibility; export is portable and checksum-protected.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/persistence/recovery.test.ts` for: `worker_restart_restores_rng_and_event_cursor`;  `corrupt_import_does_not_replace_existing_campaign`;  `save_failure_shows_unsaved_state`;  `export_import_preserves_state_hash`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/persistence/recovery.test.ts` covering: `worker_restart_restores_rng_and_event_cursor`, `corrupt_import_does_not_replace_existing_campaign`, `save_failure_shows_unsaved_state`, `export_import_preserves_state_hash`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
