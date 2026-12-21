@@ -8,7 +8,8 @@
 ## 1. Review scope
 
 Reviewed:
-- master design specification;
+- master design specification and consolidated Game Design Document;
+- central mathematical models and parameter registry;
 - application/simulation architecture;
 - world/province model;
 - economy/production;
@@ -67,7 +68,7 @@ This is a feasibility assessment, not a benchmark result. No app exists on main,
 
 ## 5. System completeness assessment
 
-The ten domain documents cover the required systems at design level:
+The domain documents and central formula registry cover the required systems at design level:
 - province ownership/control/occupation/transfer/resistance/claims;
 - movement, fronts, supply, combat, casualties, capitulation, armistice and peace;
 - manpower pools, conscription, training, replacement and demographic limits;
@@ -97,3 +98,9 @@ All document changes were made only on `docs/game-design-architecture`. The five
 ## 8. Verification limits
 
 This review verified document contents and GitHub branch/PR metadata. It did not run app tests or benchmarks because the main branch contains no application implementation. It did not download and checksum the full global geography/economic/military datasets; that is a gated data-ingestion task after approval.
+
+## 9. Formula registry review
+
+The central mathematical-models document now consolidates units and formula contracts for population conservation, recruitment, labor, production, prices, budgets, debt, inflation, construction, territorial control, resistance, movement, supply, combat, diplomacy, domestic stability and AI utility. A dimensional review corrected recruitment willingness to a person/day capacity and separated commodity-specific supply demand rather than summing unlike units.
+
+These formulas are explicit starting models. Their coefficients are not yet historically calibrated. Each implementation plan must add hand-computable fixtures, monotonicity/bounds tests, conservation properties and parameter sensitivity runs before a formula is accepted.
