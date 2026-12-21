@@ -28,7 +28,7 @@ Strategic redeployment reduces combat effectiveness during transit. Enemy interc
 
 ## 5. Supply
 
-Daily demand = manpower × rationsPerPerson + equipmentWeight × fuelRate + ammoDemand + medicalDemand.
+Daily supply demand is a vector by commodity c, not one scalar sum: `demand[c] = personnel × rationRate[c] + equipmentHours × maintenanceRate[c] + missionUse[c] + medicalNeed[c]`. Food, fuel, ammunition, spare parts and medical supplies remain separate units and are routed/allocated independently. The initial allocator runs deterministic capacity-constrained flow per commodity, then applies documented priority across formations.
 
 Supply sources: depots, ports and connected national hubs. A max-flow/min-cost allocation distributes supplies through transport graph, respecting edge capacity, ownership/access and interdiction.
 
