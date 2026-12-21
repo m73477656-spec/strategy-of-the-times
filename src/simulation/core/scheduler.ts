@@ -4,10 +4,10 @@ import type { CountryId, ProvinceId, TreatyId, UnitId, WarId } from "../domain/i
 export const SIMULATION_PHASES = [
   "commands",
   "diplomacy-triggers",
-  "critical-logistics",
   "unit-movement",
   "active-front-combat",
   "active-occupation-security",
+  "critical-logistics",
   "stockout-price-response",
   "event-expiry",
   "weekly-logistics",

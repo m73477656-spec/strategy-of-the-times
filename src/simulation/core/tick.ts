@@ -100,6 +100,120 @@ function assertExistingKey<K, V>(
   }
 }
 
+function createReadonlyMapView<K, V>(
+  source: ReadonlyMap<K, V>,
+  systemId: string,
+  resource: SimulationResource
+): ReadonlyMap<K, V> {
+  let proxy: ReadonlyMap<K, V>;
+
+  proxy = new Proxy(source as Map<K, V>, {
+    get(target, property) {
+      if (
+        property === "set" ||
+        property === "delete" ||
+        property === "clear"
+      ) {
+        return (): never => {
+          throw new Error(
+            `System ${systemId} attempted to mutate read-only resource "${resource}".`
+          );
+        };
+      }
+
+      if (property === "forEach") {
+        return (
+          callback: (value: V, key: K, map: ReadonlyMap<K, V>) => void,
+          thisArg?: unknown
+        ): void => {
+          target.forEach((value, key) =>
+            callback.call(thisArg, value, key, proxy)
+          );
+        };
+      }
+
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    }
+  });
+
+  return proxy;
+}
+
+function createSystemReadView<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+>(
+  state: WorldState<
+    TCountryState,
+    TProvinceState,
+    TUnitState,
+    TWarState,
+    TTreatyState
+  >,
+  systemId: string,
+  reads: readonly SimulationResource[]
+): WorldState<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+> {
+  const resourceByProperty: Readonly<Record<string, SimulationResource>> = {
+    campaign: "campaign",
+    countries: "countries",
+    provinces: "provinces",
+    units: "units",
+    wars: "wars",
+    treaties: "treaties",
+    rngStreams: "rngStreams",
+    eventCursor: "events"
+  };
+
+  return new Proxy(state, {
+    get(target, property, receiver) {
+      if (typeof property === "string") {
+        const resource = resourceByProperty[property];
+
+        if (resource && !reads.includes(resource)) {
+          throw new Error(
+            `System ${systemId} attempted an undeclared read of "${resource}".`
+          );
+        }
+
+        const value = Reflect.get(target, property, receiver);
+
+        if (
+          resource &&
+          resource !== "campaign" &&
+          resource !== "events" &&
+          value instanceof Map
+        ) {
+          return createReadonlyMapView(value, systemId, resource);
+        }
+
+        return value;
+      }
+
+      return Reflect.get(target, property, receiver);
+    },
+    set(_target, property) {
+      throw new Error(
+        `System ${systemId} attempted direct mutation of state property "${String(property)}". Use the staged writer.`
+      );
+    },
+    deleteProperty(_target, property) {
+      throw new Error(
+        `System ${systemId} attempted direct deletion of state property "${String(property)}". Use the staged writer.`
+      );
+    }
+  });
+}
+
 function freezeRngState(state: RngState): RngStreamState {
   return Object.freeze({
     algorithm: state.algorithm,
@@ -292,8 +406,13 @@ export function advanceOneDay<
     };
 
     try {
-      system.run(
+      const systemState = createSystemReadView(
         workingState,
+        system.id,
+        system.reads
+      );
+      system.run(
+        systemState,
         Object.freeze({
           tick: nextTick,
           phase: system.phase,
