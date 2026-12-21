@@ -3,7 +3,8 @@ import {
   advanceMonths,
   createInitialGame,
   improveRelations,
-  investInInfrastructure,\n  selectPlayerCountry,
+  investInInfrastructure,
+  selectPlayerCountry,
   setPlayerTaxRate,
   signTradeAgreement
 } from "./model";
