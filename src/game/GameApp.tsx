@@ -80,11 +80,6 @@ export default function GameApp() {
   const requestIdRef = useRef(0);
   const pendingRequestRef = useRef<number | null>(null);
   const [isAdvancing, setIsAdvancing] = useState(false);
-  const gameRef = useRef(game);
-  const workerRef = useRef<Worker | null>(null);
-  const requestIdRef = useRef(0);
-  const pendingRequestRef = useRef<number | null>(null);
-  const [isAdvancing, setIsAdvancing] = useState(false);
   const [activeView, setActiveView] = useState<ViewId>("map");
   const [selectedCountryId, setSelectedCountryId] = useState(game.playerCountryId);
   const [mapMode, setMapMode] = useState<MapMode>("flat");
