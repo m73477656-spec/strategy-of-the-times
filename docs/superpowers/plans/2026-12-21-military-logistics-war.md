@@ -43,7 +43,7 @@ Create `src/simulation/domain/formation.ts`, `src/simulation/systems/military/or
 **Interfaces:**
 Define service/theater/army group/army/corps/division/brigade references; `issueOrder` validates command, location, status and expiry.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/military/formation.test.ts` for: `formation_parent_graph_is_acyclic`;  `invalid_order_returns_reason`;  `subordinate_strength_reconciles_to_parent`;  `stale_order_expires`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/military/formation.test.ts` covering: `formation_parent_graph_is_acyclic`, `invalid_order_returns_reason`, `subordinate_strength_reconciles_to_parent`, `stale_order_expires`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `src/simulation/systems/military/pathfinding.ts`, `movement.ts`, and grap
 **Interfaces:**
 Export `findLegalRoute(graph, from, to, accessContext)` and `advanceMovement(formation, route, dailyBudget)`; time factors multiply travel time, not speed.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/military/movement.test.ts` for: `closed_border_blocks_route`;  `corner_touch_is_not_land_adjacency`;  `supply_below_one_increases_travel_time`;  `movement_consumes_transport_capacity`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/military/movement.test.ts` covering: `closed_border_blocks_route`, `corner_touch_is_not_land_adjacency`, `supply_below_one_increases_travel_time`, `movement_consumes_transport_capacity`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `src/simulation/systems/logistics/supply.ts`, `flow-allocation.ts`, and t
 **Interfaces:**
 Export `allocateSupply(network, depots, demands): SupplyAllocation`; implement deterministic capacity-constrained flow and stable priority/tie-break rules.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/logistics/supply.test.ts` for: `delivered_never_exceeds_source_or_edge_capacity`;  `cut_route_reduces_delivery`;  `priority_order_is_deterministic`;  `unit_held_stock_survives_route_cut`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/logistics/supply.test.ts` covering: `delivered_never_exceeds_source_or_edge_capacity`, `cut_route_reduces_delivery`, `priority_order_is_deterministic`, `unit_held_stock_survives_route_cut`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/simulation/systems/military/fronts.ts`, `combat.ts`, and battle fixt
 **Interfaces:**
 Export `rebuildFronts`, `resolveBattle`; combat power uses strength/equipment/readiness/organization/morale/supply/doctrine/command/terrain; loss fractions identify the receiving side.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/military/combat.test.ts` for: `same_seed_same_battle_same_result`;  `supply_and_entrenchment_change_outcome_direction`;  `losses_cannot_exceed_committed_strength`;  `battle_updates_control_pressure_not_owner`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/military/combat.test.ts` covering: `same_seed_same_battle_same_result`, `supply_and_entrenchment_change_outcome_direction`, `losses_cannot_exceed_committed_strength`, `battle_updates_control_pressure_not_owner`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `src/simulation/systems/occupation/control.ts`, `resistance.ts`, `capitul
 **Interfaces:**
 Export `advanceControlProgressByCandidate`, `resolveOccupation`, `evaluateCapitulation`, `signArmistice`; ownership changes only through treaty/transfer commands.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/occupation-war.test.ts` for: `two_competing_occupiers_have_separate_progress`;  `no_presence_cannot_capture`;  `armistice_stops_combat_but_keeps_occupation`;  `control_change_never_changes_owner`;  `liberation_is_explicit`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/occupation-war.test.ts` covering: `two_competing_occupiers_have_separate_progress`, `no_presence_cannot_capture`, `armistice_stops_combat_but_keeps_occupation`, `control_change_never_changes_owner`, `liberation_is_explicit`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
