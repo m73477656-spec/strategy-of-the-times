@@ -10,6 +10,10 @@
 
 **Spec:** `docs/game-design/GAME_DESIGN_DOCUMENT.md`, `docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md`, `docs/game-design/architecture.md`, and the subsystem document named by this plan.
 
+## Dependencies
+
+Depends on Plans 01–02 for worker/session protocol, stable entity IDs, geometry, topology and snapshot shape. Domain-specific dashboards bind as their corresponding system plans complete.
+
 ## Global Constraints
 
 - Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
