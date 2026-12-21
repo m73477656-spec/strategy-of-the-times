@@ -5,6 +5,7 @@ on:
     branches:
       - feat/react-simulation-foundation
       - feat/engine-kernel
+      - feat/world-data-foundation
 
 permissions:
   contents: write
