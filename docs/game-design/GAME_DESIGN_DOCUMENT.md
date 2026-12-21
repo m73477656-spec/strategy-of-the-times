@@ -213,3 +213,47 @@ Before implementation begins, the owner approves:
 7. Ten implementation plans and their dependency DAG.
 
 Until those gates are approved, this document is a design baseline only.
+
+
+## 21. Visual language and strategic-map interaction
+
+The visual target is a dense, high-information command interface comparable to a modern desktop grand-strategy product, not a generic dashboard wrapped around a globe. Desktop is the primary interaction target; responsive layouts must remain usable on smaller screens.
+
+### 21.1 Main layout
+
+- Center: large interactive map viewport with globe/flat-map switch, camera controls, scale and orientation.
+- Left rail: country/province search, map-mode catalog, filters, bookmarks and selected entities.
+- Right inspector: selected country/province/formation/treaty details with tabs and causal breakdowns.
+- Bottom timeline: pause/play, speed, date, pending commands, alerts and event feed.
+- Contextual overlays: front planner, route planner, diplomacy negotiation, production queue and battle report.
+
+Panels may collapse or resize, but must not cover critical map interactions. The selected entity remains synchronized when switching map projection or LOD.
+
+### 21.2 Map rendering requirements
+
+- Globe uses physically coherent WGS84-to-sphere projection, horizon culling, camera-distance LOD, shared geometry buffers and stable province IDs.
+- Flat map uses an explicit world projection (Equal Earth is the initial candidate) with antimeridian-safe clipping and graticule/scale cues.
+- Borders distinguish international boundaries, administrative boundaries and game-province boundaries by line weight and style.
+- Owner, controller and claim layers are visually distinct. Occupied provinces use a pattern/secondary outline rather than replacing the legal-owner color.
+- Fronts, contested zones, movement arrows, supply routes, depots, ports, airfields, bases, bridges and strategic objectives have separate symbols and toggles.
+- Terrain, population density, economic output, resource deposits, infrastructure condition and resistance use readable choropleth ramps with legends and units.
+- Labels are decluttered by zoom, priority and collision rules. Province labels appear only at operational zoom.
+- Selection and hover use clear outlines/halos; selection must remain visible against every map mode.
+- Geometry simplification must preserve topology and province identity. No per-frame polygon reconstruction.
+
+### 21.3 Interaction contract
+
+- Click selects; hover previews; double-click focuses/zooms; right-click opens contextual actions where supported.
+- Shift-click supports multi-selection only when the action supports a valid selection set.
+- Search results focus and select the same stable entity ID as map picking.
+- Route planning previews legal/blocked segments and explains why a path is unavailable.
+- Map layers expose legends, units, data period and provenance class.
+- Every map overlay is revision-bound to a snapshot; stale data is visibly refreshed rather than silently mixed.
+- Keyboard navigation can focus map controls, cycle selected entities and invoke inspector actions. Visible focus rings are mandatory.
+- Reduced-motion preference disables decorative camera rotation and nonessential animation.
+
+### 21.4 Visual quality and accessibility gate
+
+Use a restrained cartographic palette, consistent typography, high-contrast hierarchy, non-color-only status encoding, readable small labels and restrained animation. Every choropleth has a legend, unit, missing-data style and source period. Color-blind-safe alternatives and patterns are required for owner/controller/contested distinctions.
+
+Baseline browser verification is desktop 1440×900 and 1920×1080, plus 1280×720 and a narrow viewport. Test keyboard-only use, reduced motion, browser zoom, resize, WebGL context loss/recovery, label density, selection and map-mode switching. Screenshots are reviewed alongside functional assertions; screenshots alone do not prove correctness.
