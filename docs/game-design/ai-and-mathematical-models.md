@@ -31,7 +31,7 @@ Strategic plan every 30 days or major event. Operational plan every 7 days, dail
 
 ## 5. Numerical stability and randomness
 
-Use fixed-point integer arithmetic for money, inventory and population fractions where practical; define scale centrally; check overflow. Keep scaled remainders for repeated flows to avoid rounding drift. Aggregate totals reconcile within documented tolerance.
+Use domain-specific integer representations: whole persons for population, integer minor units for money, declared smallest units for inventory, and fixed-point scale 10,000 for normalized ratios/probabilities. Check overflow and preserve scaled remainders for repeated flows. Keep scaled remainders for repeated flows to avoid rounding drift. Aggregate totals reconcile within documented tolerance.
 
 Use separate seeded PRNG streams for demographics, events, AI exploration, combat, market shocks and resistance. One subsystem consuming extra randomness must not perturb another. Record outcomes with stream/counter metadata.
 
