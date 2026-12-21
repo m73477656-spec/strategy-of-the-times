@@ -6,6 +6,7 @@ on:
       - feat/first-playable-campaign
     paths:
       - "src/**"
+      - "tests/**"
       - "e2e/**"
       - "playwright.config.ts"
       - "public/data/**"
