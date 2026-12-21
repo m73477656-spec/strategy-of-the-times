@@ -1,0 +1,10 @@
+{
+  "name": "strategy-of-the-times",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:syntax": "node --check src/main.js && node --check src/globe/geo.js && node --check src/globe/GlobeApp.js && node --check scripts/validate-map-data.mjs",
+    "check:map": "node scripts/validate-map-data.mjs",
+    "check": "npm run check:syntax && npm run check:map"
+  }
+}

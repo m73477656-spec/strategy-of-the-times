@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "data": {
+    "name": "Natural Earth — Admin 0 Countries",
+    "scale": "1:50m",
+    "version": "5.1.1",
+    "source": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson",
+    "official_download": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/",
+    "license": "Public domain",
+    "features": 242,
+    "note": "Medium-scale generalized country/area boundaries. Good for the first global globe; not suitable as final province geometry. Natural Earth describes the dataset theme as 258 countries and areas; this GeoJSON source currently contains 242 feature geometries."
+  },
+  "earth_texture": {
+    "name": "NASA Blue Marble — seamless Earth image mosaic",
+    "dimensions": "2048x1024",
+    "source": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a002900/a002915/bluemarble-2048.png",
+    "information": "https://science.nasa.gov/svs/blue-marble-a-seamless-image-mosaic-of-the-earth-wms/",
+    "credit": "NASA GSFC Scientific Visualization Studio; imagery based largely on MODIS, with topographic shading based on USGS GTOPO30.",
+    "note": "Loaded from NASA's asset host at runtime; no commercial map-tile API or API key is used."
+  }
+}
