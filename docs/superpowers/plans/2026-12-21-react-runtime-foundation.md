@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, TypeScript 5.9 strict, Vite 8, Zustand 5, Three.js 0.187, React Three Fiber 9, Vitest 5, React Testing Library, Playwright, ESLint 10.
 
-**Spec:** \`docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md\` and \`docs/game-design/architecture.md\`.
+**Spec:** `docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md` and `docs/game-design/architecture.md`.
 
 ## Global Constraints
 
@@ -34,33 +34,35 @@
 ### Task 1: Toolchain and acceptance tests
 
 **Files:**
-- Create: \`package.json\`, \`index.html\`, \`tsconfig.json\`, \`vite.config.ts\`, \`vitest.config.ts\`, \`eslint.config.js\`, \`playwright.config.ts\`
-- Create: \`.github/workflows/quality.yml\`
-- Create: \`src/test/setup.ts\`, \`src/App.test.tsx\`, \`e2e/app-shell.spec.ts\`
+- Create: `package.json`, `index.html`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.js`, `playwright.config.ts`
+- Create: `.github/workflows/quality.yml`
+- Create: `src/test/setup.ts`, `src/App.test.tsx`, `e2e/app-shell.spec.ts`
 
 **Interfaces:**
-- \`npm run dev\`, \`npm run build\`, \`npm run typecheck\`, \`npm run lint\`, \`npm run test:run\`, \`npm run e2e\`.
+- `npm run dev`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm run test:run`, `npm run e2e`.
 - Tests define the initial shell contract before an App implementation exists.
 
 - [x] Add pinned package/tooling configuration and acceptance tests before application implementation.
-- [x] Run the shell tests and confirm they fail because \`src/App.tsx\` is missing (GitHub Actions run 50899359803, Vitest: Failed to resolve \`./App\` from \`src/App.test.tsx\`).
-- [x] Add the application implementation in Task 2 and confirm the same tests pass (pending CI verification).
+- [x] Run the shell tests and confirm they fail because `src/App.tsx` is missing (GitHub Actions run 50899359803, Vitest failed to resolve `./App` from `src/App.test.tsx`).
+- [x] Add the application implementation in Task 2.
+- [x] Diagnose and fix test isolation: Zustand's module-level store persisted navigation between tests; setup now resets `activeView` in `beforeEach`.
+- [ ] Verify the fresh red-to-green run completes all validation gates.
 
 ### Task 2: Accessible shell and presentation state
 
 **Files:**
-- Create: \`src/main.tsx\`, \`src/App.tsx\`, \`src/app/state/ui-store.ts\`
-- Create: \`src/app/components/AppShell.tsx\`, \`src/app/components/StatusCard.tsx\`
-- Create: \`src/app/styles/tokens.css\`, \`src/app/styles/app.css\`
+- Create: `src/main.tsx`, `src/App.tsx`, `src/app/state/ui-store.ts`
+- Create: `src/app/components/AppShell.tsx`, `src/app/components/StatusCard.tsx`
+- Create: `src/app/styles/tokens.css`, `src/app/styles/app.css`
 
 **Interfaces:**
-- \`App\` renders the application shell.
-- \`useUiStore\` owns \`activeView: "overview" | "development"\` and \`setActiveView(view)\`.
+- `App` renders the application shell.
+- `useUiStore` owns `activeView: "overview" | "development"` and `setActiveView(view)`.
 - The shell renders truthful setup state only; it contains no fabricated campaign statistics.
 
 - [x] Implement the shell to satisfy the acceptance tests.
-- [ ] Run \`npm run typecheck\`, \`npm run test:run\`, \`npm run lint\`, \`npm run build\`.
-- [ ] Run \`npm run e2e\` with Chromium and inspect the desktop and narrow viewport layouts.
+- [ ] Run `npm run typecheck`, `npm run test:run`, `npm run lint`, `npm run build`.
+- [ ] Run `npm run e2e` with Chromium and inspect the desktop and narrow viewport layouts.
 - [ ] Review the final diff and record unverified limitations.
 
 ## Completion gate
