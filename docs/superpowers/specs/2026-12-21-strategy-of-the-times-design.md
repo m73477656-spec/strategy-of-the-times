@@ -186,3 +186,15 @@ The initial v0.1 documents contained formula ambiguities now corrected in the co
 - Province and country totals must reconcile through explicit ledgers and derived-value provenance.
 
 These are design corrections, not implementation claims.
+
+
+## 18. Approved temporal amendment and supporting content registries
+
+The owner-approved v1.0 architecture is amended by this mandatory clarification: World Baseline and Actor Knowledge are separate data domains. The implementation plans must enforce the same actor-read boundary, provenance metadata and no-leak tests. See [2025 World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), and [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md).
+
+The political and geography inputs remain approval gates:
+- Proposed roster: [country-roster-196.md](../../game-design/country-roster-196.md).
+- Source and commercial licence audit: [geodata-source-license-audit.md](../../game-design/geodata-source-license-audit.md).
+- Province count benchmark: [province-scale-benchmark-methodology.md](../../quality/province-scale-benchmark-methodology.md).
+
+These documents are candidate/methodology deliverables, not approval of the country composition, boundary source, or final province count.
