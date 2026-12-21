@@ -1,218 +1,437 @@
-import type { GameEvent } from "./events";
 import type { WorldState } from "../domain/world-state";
-import type { CountryId, ProvinceId, TreatyId, UnitId, WarId } from "../domain/ids";
 
 export const SIMULATION_PHASES = [
+  "commands",
   "diplomacy-triggers",
-  "weekly-operational-planning",
-  "critical-logistics",
   "unit-movement",
   "active-front-combat",
   "active-occupation-security",
+  "critical-logistics",
   "stockout-price-response",
   "event-expiry",
-  "weekly-market-labor-reconciliation",
+  "weekly-logistics",
+  "operational-ai-planning",
+  "selected-market-labor",
   "monthly-fiscal-close",
-  "quarterly-world-recalibration",
+  "sector-accounts",
+  "wages-price-index",
+  "recruitment-law-review",
+  "demographic-settlement",
+  "quarterly-slow-recalibration",
+  "infrastructure-productivity-recalibration",
   "strategic-ai-planning"
 ] as const;
 
 export type SimulationPhase = (typeof SIMULATION_PHASES)[number];
-export type SimulationCadence =
-  | "daily"
-  | "weekly"
-  | "monthly"
-  | "quarterly"
-  | "on-major-event";
 
-export type SimulationResource =
-  | "countries"
-  | "provinces"
-  | "units"
-  | "wars"
-  | "treaties"
-  | "events";
+export const SIMULATION_CADENCES = [
+  "daily",
+  "weekly",
+  "monthly",
+  "quarterly",
+  "every-30-days-or-major-event"
+] as const;
 
-export interface SimulationWriter<TCountryState = unknown> {
-  setCountryState(id: CountryId, value: TCountryState): void;
-  setProvinceState(id: ProvinceId, value: unknown): void;
-  setUnitState(id: UnitId, value: unknown): void;
-  setWarState(id: WarId, value: unknown): void;
-  setTreatyState(id: TreatyId, value: unknown): void;
-  emitEvent(event: GameEvent): void;
-}
+export type SimulationCadence = (typeof SIMULATION_CADENCES)[number];
+
+export const STATE_RESOURCES = [
+  "campaign",
+  "countries",
+  "provinces",
+  "units",
+  "wars",
+  "treaties",
+  "rngStreams",
+  "events"
+] as const;
+
+export type StateResource = (typeof STATE_RESOURCES)[number];
 
 export interface SimulationRandom {
   nextUint64(): bigint;
+  snapshot(): RngStreamSnapshot;
 }
 
-export interface SimulationSystemContext<TCountryState = unknown> {
-  /** The day being computed, counted from 2025-01-01 as day zero. */
+export interface RngStreamSnapshot {
+  readonly algorithm: "xoshiro256**";
+  readonly seedExpansion: "splitmix64-v1";
+  readonly forkAlgorithm: "fnv1a64-stream-v1";
+  readonly words: readonly [bigint, bigint, bigint, bigint];
+}
+
+export interface SimulationStateWriter<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+> {
+  setCountryState(id: string, value: TCountryState): void;
+  setProvinceState(id: string, value: TProvinceState): void;
+  setUnitState(id: string, value: TUnitState): void;
+  setWarState(id: string, value: TWarState): void;
+  setTreatyState(id: string, value: TTreatyState): void;
+  emitEvent(event: import("./events").GameEvent): void;
+}
+
+export interface SimulationSystemContext<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+> {
   readonly tick: number;
-  readonly writer: SimulationWriter<TCountryState>;
+  readonly phase: SimulationPhase;
   readonly random: SimulationRandom;
+  readonly writer: SimulationStateWriter<
+    TCountryState,
+    TProvinceState,
+    TUnitState,
+    TWarState,
+    TTreatyState
+  >;
 }
 
-export interface SimulationSystem<TCountryState = unknown> {
+export interface SimulationSystem<
+  TCountryState = unknown,
+  TProvinceState = unknown,
+  TUnitState = unknown,
+  TWarState = unknown,
+  TTreatyState = unknown
+> {
   readonly id: string;
   readonly version: string;
   readonly phase: SimulationPhase;
   readonly cadence: SimulationCadence;
+  /** Lower values run first within a phase. */
   readonly priority: number;
-  readonly reads: readonly SimulationResource[];
-  readonly writes: readonly SimulationResource[];
+  readonly reads: readonly StateResource[];
+  readonly writes: readonly StateResource[];
+  /** Explicit execution dependencies, in addition to phase/priority ordering. */
   readonly after: readonly string[];
+  /** Defaults to the system ID. Shared keys deliberately share one RNG stream. */
   readonly rngStreamKey?: string;
-  readonly majorEventTypes?: readonly GameEvent["eventType"][];
+  /** If omitted, any major event triggers an every-30-days-or-major-event system. */
+  readonly majorEventTypes?: readonly string[];
   run(
-    state: WorldState<TCountryState>,
-    context: SimulationSystemContext<TCountryState>
+    state: WorldState<
+      TCountryState,
+      TProvinceState,
+      TUnitState,
+      TWarState,
+      TTreatyState
+    >,
+    context: SimulationSystemContext<
+      TCountryState,
+      TProvinceState,
+      TUnitState,
+      TWarState,
+      TTreatyState
+    >
   ): void;
 }
 
-export class SimulationScheduleError extends Error {
+export class SystemContractError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "SimulationScheduleError";
+    this.name = "SystemContractError";
   }
 }
 
-const phaseIndex = new Map(
-  SIMULATION_PHASES.map((phase, index) => [phase, index] as const)
-);
+function compareAscii(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
 
-function compareSystems<TCountryState>(
-  left: SimulationSystem<TCountryState>,
-  right: SimulationSystem<TCountryState>
-): number {
-  const phaseDifference =
-    (phaseIndex.get(left.phase) ?? Number.MAX_SAFE_INTEGER) -
-    (phaseIndex.get(right.phase) ?? Number.MAX_SAFE_INTEGER);
+function isUniqueKnownList<T extends string>(
+  values: readonly T[],
+  allowed: readonly T[]
+): boolean {
+  const seen = new Set<string>();
 
-  if (phaseDifference !== 0) return phaseDifference;
-  if (left.priority !== right.priority) return left.priority - right.priority;
-  if (left.id < right.id) return -1;
-  if (left.id > right.id) return 1;
-  return 0;
+  for (const value of values) {
+    if (!allowed.includes(value) || seen.has(value)) {
+      return false;
+    }
+
+    seen.add(value);
+  }
+
+  return true;
 }
 
 /**
- * Orders systems by the declared phase, then explicit priority and stable ID.
- * Same-phase dependencies expressed with `after` are topologically enforced.
+ * Produces a deterministic phase/priority/ID ordering and verifies explicit
+ * dependencies. Dependencies within a phase are topologically ordered; phase
+ * ordering is authoritative and cannot be overridden by a dependency edge.
  */
-export function orderSimulationSystems<TCountryState>(
-  systems: readonly SimulationSystem<TCountryState>[]
-): readonly SimulationSystem<TCountryState>[] {
-  const byId = new Map<string, SimulationSystem<TCountryState>>();
+export function sortSimulationSystems<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+>(
+  systems: readonly SimulationSystem<
+    TCountryState,
+    TProvinceState,
+    TUnitState,
+    TWarState,
+    TTreatyState
+  >[]
+): readonly SimulationSystem<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+>[] {
+  const byId = new Map<string, SimulationSystem<
+    TCountryState,
+    TProvinceState,
+    TUnitState,
+    TWarState,
+    TTreatyState
+  >>();
+  const phaseIndex = new Map<string, number>();
 
   for (const system of systems) {
-    if (!system.id || !system.version) {
-      throw new SimulationScheduleError("Every simulation system needs a non-empty ID and version.");
+    if (
+      typeof system.id !== "string" ||
+      !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(system.id)
+    ) {
+      throw new SystemContractError("System ID must be a stable 1–128 character ASCII identifier.");
     }
-    if (!phaseIndex.has(system.phase)) {
-      throw new SimulationScheduleError(`Unknown simulation phase: ${String(system.phase)}.`);
-    }
-    if (!Number.isSafeInteger(system.priority)) {
-      throw new SimulationScheduleError(`System ${system.id} has an invalid priority.`);
-    }
+
     if (byId.has(system.id)) {
-      throw new SimulationScheduleError(`Duplicate simulation system ID: ${system.id}.`);
+      throw new SystemContractError(`Duplicate simulation system ID: ${system.id}.`);
     }
+
+    const currentPhaseIndex = SIMULATION_PHASES.indexOf(system.phase);
+    if (currentPhaseIndex < 0) {
+      throw new SystemContractError(`Unknown phase for system ${system.id}.`);
+    }
+
+    if (!SIMULATION_CADENCES.includes(system.cadence)) {
+      throw new SystemContractError(`Unknown cadence for system ${system.id}.`);
+    }
+
+    if (
+      !Number.isSafeInteger(system.priority) ||
+      typeof system.version !== "string" ||
+      system.version.length === 0
+    ) {
+      throw new SystemContractError(`System ${system.id} has invalid version or priority metadata.`);
+    }
+
+    if (
+      !isUniqueKnownList(system.reads, STATE_RESOURCES) ||
+      !isUniqueKnownList(system.writes, STATE_RESOURCES)
+    ) {
+      throw new SystemContractError(`System ${system.id} has duplicate or unknown resource declarations.`);
+    }
+
+    if (
+      new Set(system.after).size !== system.after.length ||
+      system.after.some((dependency) => typeof dependency !== "string" || dependency.length === 0)
+    ) {
+      throw new SystemContractError(`System ${system.id} has invalid dependency declarations.`);
+    }
+
+    if (
+      system.rngStreamKey !== undefined &&
+      (system.rngStreamKey.length === 0 || system.rngStreamKey.length > 256)
+    ) {
+      throw new SystemContractError(`System ${system.id} has an invalid RNG stream key.`);
+    }
+
+    if (
+      system.majorEventTypes !== undefined &&
+      system.majorEventTypes.some((eventType) => eventType.length === 0)
+    ) {
+      throw new SystemContractError(`System ${system.id} has an invalid major event type.`);
+    }
+
     byId.set(system.id, system);
+    phaseIndex.set(system.id, currentPhaseIndex);
   }
 
-  const dependencies = new Map<string, Set<string>>();
   for (const system of systems) {
-    const currentDependencies = new Set<string>();
     for (const dependencyId of system.after) {
       const dependency = byId.get(dependencyId);
+
       if (!dependency) {
-        throw new SimulationScheduleError(
-          `System ${system.id} depends on missing system ${dependencyId}.`
+        throw new SystemContractError(
+          `System ${system.id} depends on unknown system ${dependencyId}.`
         );
       }
-      if (
-        (phaseIndex.get(dependency.phase) ?? -1) >
-        (phaseIndex.get(system.phase) ?? -1)
-      ) {
-        throw new SimulationScheduleError(
-          `System ${system.id} cannot run after later-phase system ${dependencyId}.`
+
+      if ((phaseIndex.get(dependencyId) ?? -1) > (phaseIndex.get(system.id) ?? -1)) {
+        throw new SystemContractError(
+          `System ${system.id} cannot depend on later-phase system ${dependencyId}.`
         );
       }
-      currentDependencies.add(dependencyId);
     }
-    dependencies.set(system.id, currentDependencies);
   }
 
-  const stableSystems = [...systems].sort(compareSystems);
-  const ordered: SimulationSystem<TCountryState>[] = [];
-  const completed = new Set<string>();
+  const result: SimulationSystem<
+    TCountryState,
+    TProvinceState,
+    TUnitState,
+    TWarState,
+    TTreatyState
+  >[] = [];
 
-  while (ordered.length < systems.length) {
-    const next = stableSystems.find((system) => {
-      if (completed.has(system.id)) return false;
-      const required = dependencies.get(system.id) ?? new Set<string>();
-      return [...required].every((dependencyId) => completed.has(dependencyId));
-    });
+  for (const phase of SIMULATION_PHASES) {
+    const remaining = new Map(
+      systems
+        .filter((system) => system.phase === phase)
+        .map((system) => [system.id, system] as const)
+    );
 
-    if (!next) {
-      throw new SimulationScheduleError("Simulation system dependency cycle detected.");
+    while (remaining.size > 0) {
+      const ready = [...remaining.values()]
+        .filter((system) =>
+          system.after.every((dependencyId) => {
+            const dependencyPhase = phaseIndex.get(dependencyId);
+            if (dependencyPhase === undefined) {
+              return false;
+            }
+
+            return (
+              dependencyPhase < SIMULATION_PHASES.indexOf(phase) ||
+              result.some((completed) => completed.id === dependencyId)
+            );
+          })
+        )
+        .sort((left, right) => {
+          if (left.priority !== right.priority) {
+            return left.priority - right.priority;
+          }
+
+          return compareAscii(left.id, right.id);
+        });
+
+      const next = ready[0];
+
+      if (!next) {
+        throw new SystemContractError(
+          `System dependency cycle detected in phase ${phase}.`
+        );
+      }
+
+      result.push(next);
+      remaining.delete(next.id);
     }
-
-    ordered.push(next);
-    completed.add(next.id);
   }
 
-  return Object.freeze(ordered);
+  return Object.freeze(result);
 }
 
-function getCampaignDate(day: number): Date {
-  const epoch = Date.UTC(2025, 0, 1);
-  const date = new Date(epoch);
-  date.setUTCDate(date.getUTCDate() + day);
-
-  if (Number.isNaN(date.getTime())) {
-    throw new RangeError("Campaign day is outside the supported UTC calendar range.");
+/** Gregorian calendar date at an epoch-day offset from 2025-01-01 UTC. */
+export function getGregorianDate(epochDay: number): {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+} {
+  if (!Number.isSafeInteger(epochDay) || epochDay < 0) {
+    throw new RangeError("Campaign day must be a non-negative safe integer.");
   }
 
-  return date;
+  // Howard Hinnant civil_from_days, using integer arithmetic only.
+  const daysSinceUnixEpoch = BigInt(epochDay) + 20_089n;
+  const shiftedDays = daysSinceUnixEpoch + 719_468n;
+  const era = shiftedDays / 146_097n;
+  const dayOfEra = shiftedDays - era * 146_097n;
+  const yearOfEra =
+    (dayOfEra -
+      dayOfEra / 1_460n +
+      dayOfEra / 36_524n -
+      dayOfEra / 146_096n) /
+    365n;
+  let year = yearOfEra + era * 400n;
+  const dayOfYear =
+    dayOfEra -
+    (365n * yearOfEra + yearOfEra / 4n - yearOfEra / 100n);
+  const monthPrime = (5n * dayOfYear + 2n) / 153n;
+  const day =
+    dayOfYear - (153n * monthPrime + 2n) / 5n + 1n;
+  const month =
+    monthPrime + (monthPrime < 10n ? 3n : -9n);
+
+  if (month <= 2n) {
+    year += 1n;
+  }
+
+  return {
+    year: Number(year),
+    month: Number(month),
+    day: Number(day)
+  };
 }
 
-function isLastDayOfMonth(date: Date): boolean {
-  const nextDay = new Date(date.getTime());
-  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
-  return nextDay.getUTCMonth() !== date.getUTCMonth();
+function isLastDayOfMonth(date: {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}): boolean {
+  const isLeapYear =
+    date.year % 4 === 0 &&
+    (date.year % 100 !== 0 || date.year % 400 === 0);
+  const daysInMonth = [
+    31,
+    isLeapYear ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31
+  ][date.month - 1];
+
+  return date.day === daysInMonth;
 }
 
-export function systemRunsOnDay(
-  system: SimulationSystem,
-  nextTick: number,
-  recentEvents: readonly GameEvent[] = []
+export function isSystemDue(
+  system: Pick<SimulationSystem, "cadence" | "majorEventTypes">,
+  targetDay: number,
+  majorEventTypes: readonly string[] = []
 ): boolean {
   switch (system.cadence) {
     case "daily":
       return true;
     case "weekly":
-      // Weekly systems reconcile every seven campaign days from the baseline.
-      return nextTick > 0 && nextTick % 7 === 0;
-    case "monthly": {
-      const date = getCampaignDate(nextTick);
-      return isLastDayOfMonth(date);
-    }
+      return targetDay % 7 === 0;
+    case "monthly":
+      return isLastDayOfMonth(getGregorianDate(targetDay));
     case "quarterly": {
-      const date = getCampaignDate(nextTick);
-      return (
-        isLastDayOfMonth(date) &&
-        (date.getUTCMonth() + 1) % 3 === 0
+      const date = getGregorianDate(targetDay);
+      return isLastDayOfMonth(date) && date.month % 3 === 0;
+    }
+    case "every-30-days-or-major-event": {
+      if (targetDay % 30 === 0) {
+        return true;
+      }
+
+      if (majorEventTypes.length === 0) {
+        return false;
+      }
+
+      if (system.majorEventTypes === undefined) {
+        return true;
+      }
+
+      return system.majorEventTypes.some((eventType) =>
+        majorEventTypes.includes(eventType)
       );
     }
-    case "on-major-event": {
-      const triggerTypes = new Set(system.majorEventTypes ?? []);
-      return recentEvents.some(
-        (event) => triggerTypes.has(event.eventType) && event.tick >= nextTick - 1
-      );
+    default: {
+      const exhaustive: never = system.cadence;
+      return exhaustive;
     }
-    default:
-      return false;
   }
 }

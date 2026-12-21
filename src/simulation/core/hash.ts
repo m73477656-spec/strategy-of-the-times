@@ -1,118 +1,155 @@
 const MASK_64 = (1n << 64n) - 1n;
+const FNV_OFFSET_BASIS = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
-const FNV_OFFSET_A = 0xcbf29ce484222325n;
-const FNV_OFFSET_B = 0x84222325cbf29ce4n;
 
-function compareStrings(left: string, right: string): number {
-  if (left < right) return -1;
-  if (left > right) return 1;
-  return 0;
+function compareAscii(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function encodeCanonical(value: unknown, ancestors: Set<object>): string {
-  if (value === null) return "null;";
-  if (value === undefined) return "undefined;";
+function isMapLike(value: object): value is ReadonlyMap<unknown, unknown> {
+  const candidate = value as Partial<ReadonlyMap<unknown, unknown>>;
+
+  return (
+    typeof candidate.get === "function" &&
+    typeof candidate.has === "function" &&
+    typeof candidate.entries === "function" &&
+    typeof candidate.size === "number"
+  );
+}
+
+function isSetLike(value: object): value is ReadonlySet<unknown> {
+  const candidate = value as Partial<ReadonlySet<unknown>>;
+
+  return (
+    typeof candidate.has === "function" &&
+    typeof candidate.values === "function" &&
+    typeof candidate.size === "number" &&
+    typeof candidate.add !== "function"
+  );
+}
+
+function stableSerialize(value: unknown, ancestors: WeakSet<object>): string {
+  if (value === null) {
+    return "null";
+  }
 
   switch (typeof value) {
-    case "string":
-      return `string:${value.length}:${value};`;
+    case "undefined":
+      return "undefined";
     case "boolean":
-      return value ? "boolean:1;" : "boolean:0;";
+      return value ? "boolean:true" : "boolean:false";
+    case "string":
+      return `string:${JSON.stringify(value)}`;
     case "bigint":
-      return `bigint:${value.toString()};`;
-    case "number": {
+      return `bigint:${value.toString()}`;
+    case "number":
       if (!Number.isFinite(value)) {
-        throw new TypeError("World state hash does not support non-finite numbers.");
+        throw new TypeError("World state hash does not accept non-finite numbers.");
       }
-      const normalized = Object.is(value, -0) ? "0" : value.toString();
-      return `number:${normalized};`;
-    }
-    case "function":
+      return Object.is(value, -0) ? "number:0" : `number:${value.toString()}`;
     case "symbol":
-      throw new TypeError(`World state hash does not support values of type ${typeof value}.`);
+    case "function":
+      throw new TypeError(`World state hash does not support ${typeof value} values.`);
     case "object":
       break;
-    default:
-      throw new TypeError("World state contains an unsupported value.");
+    default: {
+      const exhaustive: never = value;
+      return exhaustive;
+    }
   }
 
   const objectValue = value as object;
   if (ancestors.has(objectValue)) {
-    throw new TypeError("World state hash cannot serialize cyclic references.");
+    throw new TypeError("World state hash does not accept cyclic values.");
   }
 
   ancestors.add(objectValue);
-  try {
-    if (Array.isArray(value)) {
-      return `array:${value.length}:[${value
-        .map((item) => encodeCanonical(item, ancestors))
-        .join("")}]`;
+
+  let serialized: string;
+
+  if (Array.isArray(value)) {
+    serialized = `array:[${value
+      .map((item) => stableSerialize(item, ancestors))
+      .join(",")}]`;
+  } else if (isMapLike(objectValue)) {
+    const entries = [...objectValue.entries()].map(([key, entryValue]) => ({
+      key: stableSerialize(key, ancestors),
+      value: stableSerialize(entryValue, ancestors)
+    }));
+
+    entries.sort((left, right) => compareAscii(left.key, right.key));
+
+    serialized = `map:{${entries
+      .map((entry) => `${entry.key}=>${entry.value}`)
+      .join(",")}}`;
+  } else if (isSetLike(objectValue)) {
+    const values = [...objectValue.values()]
+      .map((entry) => stableSerialize(entry, ancestors))
+      .sort(compareAscii);
+
+    serialized = `set:{${values.join(",")}}`;
+  } else {
+    if (objectValue instanceof Date) {
+      throw new TypeError("Date objects are not allowed in authoritative world state.");
     }
 
-    if (value instanceof Date) {
-      if (Number.isNaN(value.getTime())) {
-        throw new TypeError("World state contains an invalid date.");
-      }
-      return `date:${value.toISOString()};`;
-    }
-
-    if (value instanceof Map) {
-      const entries = Array.from(value.entries()).map(([key, entryValue]) => ({
-        key: encodeCanonical(key, ancestors),
-        value: encodeCanonical(entryValue, ancestors)
-      }));
-      entries.sort((left, right) => compareStrings(left.key, right.key));
-      return `map:${entries.length}:{${entries
-        .map((entry) => `${entry.key}${entry.value}`)
-        .join("")}}`;
-    }
-
-    if (value instanceof Set) {
-      const entries = Array.from(value, (entry) =>
-        encodeCanonical(entry, ancestors)
-      ).sort(compareStrings);
-      return `set:${entries.length}:{${entries.join("")}}`;
-    }
-
-    const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) {
-      throw new TypeError("World state hash only supports plain objects, arrays, maps, sets and dates.");
+    if (Object.getOwnPropertySymbols(objectValue).length > 0) {
+      throw new TypeError("World state hash does not support symbol-keyed properties.");
     }
 
     const record = value as Record<string, unknown>;
-    const keys = Object.keys(record).sort(compareStrings);
-    return `object:${keys.length}:{${keys
-      .map((key) => `${encodeCanonical(key, ancestors)}${encodeCanonical(record[key], ancestors)}`)
-      .join("")}}`;
-  } finally {
-    ancestors.delete(objectValue);
-  }
-}
+    const keys = Object.keys(record).sort(compareAscii);
 
-function fnv1a64(text: string, initial: bigint): bigint {
-  let hash = initial;
-
-  // Hash UTF-16 code units explicitly. This is stable in every JS runtime and
-  // avoids locale-dependent ordering or platform-specific encodings.
-  for (let index = 0; index < text.length; index += 1) {
-    hash ^= BigInt(text.charCodeAt(index));
-    hash = (hash * FNV_PRIME) & MASK_64;
+    serialized = `object:{${keys
+      .map(
+        (key) =>
+          `${JSON.stringify(key)}:${stableSerialize(record[key], ancestors)}`
+      )
+      .join(",")}}`;
   }
 
-  return hash;
+  ancestors.delete(objectValue);
+  return serialized;
 }
 
-/**
- * Stable, non-cryptographic state fingerprint for deterministic replay checks.
- * The v1 format uses two independent FNV-1a 64-bit lanes over canonical data.
- * It is not suitable for signatures, save-file authentication or anti-cheat.
- */
+function addUtf8(hash: bigint, value: string): bigint {
+  let result = hash;
+
+  const addByte = (byte: bigint): void => {
+    result = ((result ^ byte) * FNV_PRIME) & MASK_64;
+  };
+
+  for (const character of value) {
+    const codePoint = character.codePointAt(0);
+
+    if (codePoint === undefined) {
+      throw new TypeError("Cannot encode invalid Unicode in world state hash.");
+    }
+
+    if (codePoint <= 0x7f) {
+      addByte(BigInt(codePoint));
+    } else if (codePoint <= 0x7ff) {
+      addByte(BigInt(0xc0 | (codePoint >> 6)));
+      addByte(BigInt(0x80 | (codePoint & 0x3f)));
+    } else if (codePoint <= 0xffff) {
+      addByte(BigInt(0xe0 | (codePoint >> 12)));
+      addByte(BigInt(0x80 | ((codePoint >> 6) & 0x3f)));
+      addByte(BigInt(0x80 | (codePoint & 0x3f)));
+    } else {
+      addByte(BigInt(0xf0 | (codePoint >> 18)));
+      addByte(BigInt(0x80 | ((codePoint >> 12) & 0x3f)));
+      addByte(BigInt(0x80 | ((codePoint >> 6) & 0x3f)));
+      addByte(BigInt(0x80 | (codePoint & 0x3f)));
+    }
+  }
+
+  return result;
+}
+
+/** Deterministic integrity fingerprint, not a cryptographic digest. */
 export function hashWorldState(state: unknown): string {
-  const canonical = encodeCanonical(state, new Set<object>());
-  const first = fnv1a64(canonical, FNV_OFFSET_A);
-  const second = fnv1a64(canonical, FNV_OFFSET_B);
+  const canonical = stableSerialize(state, new WeakSet<object>());
+  const digest = addUtf8(FNV_OFFSET_BASIS, canonical);
 
-  return `state-v1-${first.toString(16).padStart(16, "0")}${second
-    .toString(16)
-    .padStart(16, "0")}`;
+  return `fnv1a64-canonical-v1:${digest.toString(16).padStart(16, "0")}`;
 }
