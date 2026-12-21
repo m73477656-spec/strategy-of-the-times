@@ -6,7 +6,7 @@
 
 For ordered pair A→B store opinion [-100,100], trust [0,100], threat perception [0,100], diplomatic influence [0,100], trade dependence [0,1], treaty compliance [0,1], active grievances and modifiers with expiry.
 
-Opinion = clamp(base + Σ(modifier_i × decay_i), -100, 100). Modifiers: ideology, border disputes, history, trade, aid, migration, sanctions, espionage exposure, alliance, war, treaty fulfillment/breach and leadership compatibility. Each modifier stores origin event, magnitude, half-life and scope.
+Opinion = clamp(base + Σ(modifier_i × exp(-ln(2) × age_i / halfLife_i)), -100, 100). Modifiers: ideology, border disputes, history, trade, aid, migration, sanctions, espionage exposure, alliance, war, treaty fulfillment/breach and leadership compatibility. Each modifier stores origin event, magnitude, half-life, scope and expiry.
 
 Trust is distinct from opinion: a state may like another but not trust it, or distrust it while cooperating for strategic reasons.
 
