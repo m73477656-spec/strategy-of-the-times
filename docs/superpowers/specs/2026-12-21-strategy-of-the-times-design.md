@@ -120,7 +120,7 @@ Snapshots are primary for load speed; event history is retained for audit and re
 
 ## 11. Units and initial balance conventions
 
-Population: persons. Money: real 2020-equivalent international dollars (I$) for initial ruleset. Resources: metric tonnes or declared commodity units. Energy: MWh. Distance: km. Time: UTC campaign day. Combat: normalized formation strength and equipment points.
+Population: whole persons. Money: real 2020-equivalent international dollars (I$) for initial ruleset, stored as integer minor units. Resources: metric tonnes or declared commodity units with explicit smallest units. Energy: MWh. Distance: km. Time: UTC campaign day. Normalized ratios/probabilities: fixed-point scale 10,000. Combat: normalized formation strength and equipment points.
 
 Every dataset records price base year, exchange-rate methodology and conversion tables. Nominal currency is a national display/accounting layer over real purchasing-power accounting.
 
