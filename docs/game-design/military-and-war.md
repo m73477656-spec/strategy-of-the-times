@@ -97,3 +97,15 @@ Edge cases: surrounded formation fights while local stock lasts; neutral territo
 - Occupation does not transfer ownership.
 - Armistice stops combat but preserves occupation.
 - Peace settlement is atomic and maintains territorial uniqueness.
+
+## 14. Movement and combat equation corrections — v1.0
+
+Movement uses one convention: terrain, weather, congestion, opposition and supply multipliers are **time multipliers**, where values above 1 increase travel time and supply coverage below 1 increases travel time. For an edge:
+`travelHours = distanceKm / baseSpeedKmH × terrainTime × weatherTime × congestionTime × oppositionTime × supplyTime`.
+The engine converts hours to tick progress using the unit's remaining movement budget. Do not multiply base speed by these same penalties.
+
+Casualty allocation must explicitly identify the receiving side. A bounded initial loss fraction for side A is:
+`lossFractionA = clamp(baseLossRate × intensity × exposureA × (powerB / max(powerA + powerB, epsilon)), 0, maxDailyLossFraction)`.
+Side B is calculated symmetrically. Apply personnel/equipment losses separately by committed strength and category; cap losses at physically available quantities. This formula is a gameplay abstraction and must be calibrated against broad historical ranges, not presented as a prediction model.
+
+Combat resolution is per battle instance and tick. A single province can contain several battles or no battle while control pressure continues. Control changes are resolved only by the province-control state machine, never by casualty calculation alone.
