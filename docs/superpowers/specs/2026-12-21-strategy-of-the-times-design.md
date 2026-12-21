@@ -128,13 +128,14 @@ All numeric coefficients in companion docs are initial game-balance parameters, 
 
 ## 12. Data provenance
 
-Every factual field records source, reference date, geographic scope, unit, transformation and confidence class:
-- A: official/statistical source;
-- B: reputable international dataset;
-- C: documented reconstruction/estimate;
-- D: explicitly synthetic balance/test value.
+Every factual field records publisher, source URL, release, source record ID, retrieval time, license, checksum, valid/reference period, publishedAt, unit, geographic scope, transformation version, uncertainty interval, confidence and lineage.
 
-Synthetic fixtures must never be presented as historical scenario data. A field without provenance cannot be displayed as historical fact.
+Three categories are non-interchangeable:
+- Verified historical/statistical data: directly traceable to an official/primary statistical or institutional source.
+- Documented estimate: source estimate, imputation, spatial disaggregation, carry-forward or reconciliation.
+- Gameplay parameter: balance coefficient, normalized abstraction or synthetic test fixture.
+
+A derived value retains all input lineage and inherits the least factual category of its inputs. Any gameplay coefficient makes the result gameplay-derived. A field without provenance cannot be displayed as historical fact.
 
 ## 13. UI requirements
 
