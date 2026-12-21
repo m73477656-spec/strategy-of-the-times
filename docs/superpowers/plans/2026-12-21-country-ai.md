@@ -16,10 +16,10 @@ Depends on Plans 03–06: AI decision candidates require economy, manpower, mili
 
 ## Global Constraints
 
-- Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
+- World Baseline epoch and initial Actor Knowledge as-of are each 2025-01-01 00:00 UTC, but remain separate data models; later-published retrospective sources may refine baseline truth only.
 - Playable roster is exactly 196 only after explicit roster-manifest validation.
 - Data categories are verified, estimate and gameplay; never conflate them.
-- Every factual value has provenance, publication/reference dates, license, checksum and lineage.
+- Every factual value and actor assessment has provenance, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, confidence, licence, checksum, transformation and lineage.
 - Province resolution uses hybrid ADM2 plus approved selective subdivision; count remains a benchmark decision.
 - Engine imports no React, Zustand, Three.js, DOM, IndexedDB or Supabase.
 - All game state mutation uses validated commands and atomic deterministic ticks.
@@ -74,7 +74,7 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/systems/ai/strategic-planner.ts` and scenario tests.
 
 **Interfaces:**
-Export `planStrategicActions(countryId, readModel, budget, rng): GameCommand[]`; schedule every 30 days or major event.
+Export `planStrategicActions(countryId, ActorKnowledgeReadModel, budget, rng): GameCommand[]`; schedule every 30 days or major event.
 
 - [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/strategic-planner.test.ts` covering: `chooses_feasible_budget_policy`, `does_not_spend_reserved_cash`, `stable_tie_break_by_seed_and_actor_id`, `no_plan_when_no_valid_candidate`.
 
@@ -103,7 +103,7 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/systems/ai/operational-planner.ts`, `threat-map.ts`, and tests.
 
 **Interfaces:**
-Export `planOperationalOrders(countryId, theater, readModel, budget, rng)`; weekly and daily for active theaters; cache by dependency versions.
+Export `planOperationalOrders(countryId, theater, ActorKnowledgeReadModel, budget, rng)`; weekly and daily for active theaters; cache by dependency versions.
 
 - [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/operational-planner.test.ts` covering: `does_not_order_unreachable_front`, `supply_deficit_changes_operational_plan`, `uses_treaty_access_and_transport_capacity`.
 
@@ -132,7 +132,7 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/systems/ai/tactical-planner.ts`, `command-emitter.ts`, and tests.
 
 **Interfaces:**
-Export `planTacticalOrders(activeFormations, context, budget, rng)`; outputs pass through normal command validation and become effective next tick.
+Export `planTacticalOrders(activeFormations, ActorKnowledgeReadModel, budget, rng)`; outputs pass through normal command validation and become effective next tick.
 
 - [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/tactical-planner.test.ts` covering: `ai_command_uses_player_validator`, `cannot_create_units_or_equipment`, `cannot_bypass_border_or_supply_rules`, `over_budget_reduces_optional_search_only`.
 
@@ -163,7 +163,7 @@ Create `tests/simulation/ai-world-benchmark.test.ts` and deterministic scenario 
 **Interfaces:**
 Benchmark all 196 actors under peace, crisis and multi-front war; report strategic/operational/tactical CPU separately.
 
-- [ ] **Step 1: Write failing tests** in `tests/simulation/ai-world-benchmark.test.ts` covering: `all_196_countries_continue_simulating`, `planner_budget_is_reported`, `10_year_seeded_run_has_no_invariant_failures`, `same_seed_replay_hash_matches`.
+- [ ] **Step 1: Write failing tests** in `tests/simulation/ai-world-benchmark.test.ts` covering: `all_196_countries_continue_simulating`, `planner_budget_is_reported`, `10_year_seeded_run_has_no_invariant_failures`, `same_seed_replay_hash_matches`, `ai_cannot_read_world_baseline_truth`, `actor_private_intel_is_not_shared`, `unknown_enemy_strength_is_not_zero`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -193,3 +193,14 @@ Expected: exit code 0; no unrelated files changed.
 - [ ] Performance is measured where this subsystem owns a budget.
 - [ ] The implementation report lists exact commands, outputs, commits and known limitations.
 
+
+
+## Mandatory contract — World Baseline and Actor Knowledge
+
+This plan inherits the approved temporal data amendment. The World Baseline is the actual state at 2025-01-01 00:00 UTC; Actor Knowledge is a separate, actor-scoped model of what each government/player could access by that instant. They must never be treated as one dataset or one publication cutoff.
+
+Every fact carries, where applicable, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, data class, source, licence, transformation method/version, uncertainty and lineage. Later-published retrospective evidence may refine World Baseline if it genuinely describes the epoch and passes provenance/licence review. It cannot seed initial Actor Knowledge unless the acquiring actor's earlier access is documented.
+
+Any AI or decision-planning interface in this plan receives only `ActorKnowledgeReadModel(actorId, asOfTick)`; it must not expose unfiltered WorldBaseline/WorldState truth or another actor's private knowledge. Unknown information stays unknown, not zero. Tests must cover retrospective baseline evidence without initial knowledge leakage, actor-to-actor access isolation, and deterministic persistence/replay of actor knowledge.
+
+References: [World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md), [country roster proposal](../../game-design/country-roster-196.md), [geodata licence audit](../../game-design/geodata-source-license-audit.md), [province-scale benchmark methodology](../../quality/province-scale-benchmark-methodology.md).
