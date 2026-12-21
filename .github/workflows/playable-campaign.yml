@@ -6,6 +6,8 @@ on:
       - feat/first-playable-campaign
     paths:
       - "src/**"
+      - "e2e/**"
+      - "playwright.config.ts"
       - "public/data/**"
       - "index.html"
       - "package.json"
@@ -50,3 +52,9 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run e2e
