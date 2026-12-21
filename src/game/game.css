@@ -20,7 +20,7 @@
 .game-shell {
   min-height: 100vh;
   display: grid;
-  grid-template: 68px minmax(0, 1fr) / 242px minmax(0, 1fr) 286px;
+  grid-template: 68px minmax(0, 1fr) / 242px minmax(0, 1fr);
   background: var(--game-bg);
   color: var(--game-text);
   font-family: var(--game-sans);
@@ -408,7 +408,7 @@
 .game-fatal { min-height: 100vh; display: grid; align-content: center; justify-items: center; padding: 30px; background: var(--game-bg); color: var(--game-text); text-align: center; }
 .game-fatal p { color: var(--game-muted); }
 
-@media (min-width: 1500px) {
+@media (min-width: 1300px) {
   .map-command-layout { grid-template-columns: minmax(0, 1fr) 270px; }
   .country-inspector { display: block; }
 }
