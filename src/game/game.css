@@ -281,7 +281,7 @@
 .legend-dot--land { background: #607c7b; }
 .map-legend__source { margin-left: auto; font: 8px var(--game-mono); letter-spacing: .04em; }
 
-.country-inspector { display: none; min-width: 0; padding: 16px 14px; border: 1px solid var(--game-border); border-radius: 8px; background: linear-gradient(180deg, #10212b, #0b1720); }
+.country-inspector { display: block; min-width: 0; padding: 16px 14px; border: 1px solid var(--game-border); border-radius: 8px; background: linear-gradient(180deg, #10212b, #0b1720); }
 .inspector-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding-bottom: 13px; border-bottom: 1px solid var(--game-border); }
 .inspector-heading h2 { margin: 3px 0 0; font-size: 13px; }
 .inspector-code { padding: 4px 6px; border: 1px solid var(--game-border); border-radius: 4px; color: var(--game-accent); font: 9px var(--game-mono); }
@@ -415,7 +415,7 @@
 
 @media (max-width: 1200px) {
   .game-shell { grid-template-columns: 210px minmax(0,1fr); }
-  .country-inspector { display: none; }
+  .country-inspector { display: block; }
   .command-topbar { gap: 12px; padding: 0 14px; }
   .game-brand { min-width: 205px; }
   .build-tag { display: none; }
