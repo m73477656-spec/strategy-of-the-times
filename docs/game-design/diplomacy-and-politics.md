@@ -77,6 +77,15 @@ Acceptance:
 
 ## 11. Campaign-start diplomatic baseline — v1.0
 
-The scenario stores dated membership/obligation records for alliances, treaties and international organizations as they stood on 2025-01-01. Signature, ratification, entry into force, suspension, withdrawal notice and termination are separate treaty states. A later source publication may document an earlier fact only if the campaign information policy explicitly allows a retrospective correction; otherwise it is excluded from the start knowledge state.
+The World Baseline stores dated membership/obligation records for alliances, treaties and international organizations as they stood on 2025-01-01. Signature, ratification, entry into force, suspension, withdrawal notice and termination are separate treaty states. A later source publication may document an earlier legal/historical fact in World Baseline when its validAt and source provenance support that claim. Actor Knowledge separately records whether each state was aware of the treaty, secret protocol, negotiation position, diplomatic recognition, guarantee, or private communication at campaign start. A late publication does not retroactively grant the AI that knowledge.
 
 Recognition is directional: `recognition[A][B]` may differ from `recognition[B][A]`. Territory recognition and government recognition are separate records. The 196 playable-state roster does not force all actors to share one recognition policy.
+
+
+## Diplomatic information, recognition and private knowledge
+
+The actual treaty/obligation/recognition record is stored separately from what each actor believes or has been told. A signed but secret agreement can exist in World Baseline while remaining absent from most ActorKnowledge models. A country's recognition position, public statement, private assurance, negotiation red line and actual intention are distinct facts with different visibility and valid times.
+
+Each actor's read model includes only public information after its release, official communications addressed to it, acquired reports, and explicitly shared intelligence. Diplomatic AI may infer another country's intention from observable actions, but inference is an estimate with confidence and provenance, not direct access to private policy variables. Secret treaty discovery and later declassification update ActorKnowledge through explicit events. A retrospective archive publication can establish that a secret agreement existed in 2025 without pretending all countries knew it on 2025-01-01.
+
+Acceptance: secret agreement existence is not automatically public; public recognition acts enter other actors' knowledge according to publication/diplomatic availability; actor positions and actual legal status are separate; late retrospective publication corrects historical truth but not initial AI beliefs.
