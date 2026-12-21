@@ -74,7 +74,7 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/systems/ai/strategic-planner.ts` and scenario tests.
 
 **Interfaces:**
-Export `planStrategicActions(countryId, ActorKnowledgeReadModel, budget, rng): GameCommand[]`; schedule every 30 days or major event.
+Export `planStrategicActions(countryId, knowledge: ActorKnowledgeReadModel, budget, rng): GameCommand[]`; schedule every 30 days or major event.
 
 - [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/strategic-planner.test.ts` covering: `chooses_feasible_budget_policy`, `does_not_spend_reserved_cash`, `stable_tie_break_by_seed_and_actor_id`, `no_plan_when_no_valid_candidate`.
 
@@ -103,7 +103,7 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/systems/ai/operational-planner.ts`, `threat-map.ts`, and tests.
 
 **Interfaces:**
-Export `planOperationalOrders(countryId, theater, ActorKnowledgeReadModel, budget, rng)`; weekly and daily for active theaters; cache by dependency versions.
+Export `planOperationalOrders(countryId, theater, knowledge: ActorKnowledgeReadModel, budget, rng)`; weekly and daily for active theaters; cache by dependency versions.
 
 - [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/operational-planner.test.ts` covering: `does_not_order_unreachable_front`, `supply_deficit_changes_operational_plan`, `uses_treaty_access_and_transport_capacity`.
 
@@ -132,7 +132,7 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/systems/ai/tactical-planner.ts`, `command-emitter.ts`, and tests.
 
 **Interfaces:**
-Export `planTacticalOrders(activeFormations, ActorKnowledgeReadModel, budget, rng)`; outputs pass through normal command validation and become effective next tick.
+Export `planTacticalOrders(activeFormations, knowledge: ActorKnowledgeReadModel, budget, rng)`; outputs pass through normal command validation and become effective next tick.
 
 - [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/tactical-planner.test.ts` covering: `ai_command_uses_player_validator`, `cannot_create_units_or_equipment`, `cannot_bypass_border_or_supply_rules`, `over_budget_reduces_optional_search_only`.
 
