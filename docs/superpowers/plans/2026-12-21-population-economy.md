@@ -43,7 +43,7 @@ Create `src/simulation/systems/population/cohorts.ts`, `demography.ts`, and unit
 **Interfaces:**
 Export `PopulationCohorts`, `ageCohorts`, `applyBirthsDeathsMigration`; use age/sex where supported, employment and residence aggregates.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/population/cohorts.test.ts` for: `population_identity_holds`;  `cohort_aging_preserves_total_except_birth_death_migration`;  `zero_population_province_is_valid`;  `migration_debits_source_and_credits_destination`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/population/cohorts.test.ts` covering: `population_identity_holds`, `cohort_aging_preserves_total_except_birth_death_migration`, `zero_population_province_is_valid`, `migration_debits_source_and_credits_destination`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `src/simulation/systems/economy/labor-allocation.ts` and tests.
 **Interfaces:**
 Export `allocateLabor(cohorts, sectorDemand, militaryDemand, policy): LaborAllocation`; return worker counts, unemployment and shortages by sector.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/labor-allocation.test.ts` for: `military_intake_reduces_available_labor_once`;  `critical_worker_exemption_is_applied`;  `labor_never_exceeds_available_population`;  `sector_shortage_is_visible`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/labor-allocation.test.ts` covering: `military_intake_reduces_available_labor_once`, `critical_worker_exemption_is_applied`, `labor_never_exceeds_available_population`, `sector_shortage_is_visible`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `src/simulation/systems/economy/production.ts`, `resources.ts`, and tests
 **Interfaces:**
 Export `calculatePotentialOutput(inputs, parameters)` and `constrainOutputByCoverage(potential, coverage)`; use explicit units and recipe requirements.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/production.test.ts` for: `zero_essential_input_stops_output`;  `output_is_monotonic_in_productivity_and_labor`;  `output_never_exceeds_capacity_or_input_limits`;  `no_double_counting_of_material_coverage`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/production.test.ts` covering: `zero_essential_input_stops_output`, `output_is_monotonic_in_productivity_and_labor`, `output_never_exceeds_capacity_or_input_limits`, `no_double_counting_of_material_coverage`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/simulation/systems/economy/markets.ts`, `trade.ts`, and graph integr
 **Interfaces:**
 Export `updateCommodityPrice`, `allocateImports`, `resolveTradeRoute`; constraints include supplier stock, route capacity, sanctions, access and FX.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/markets.test.ts` for: `zero_supply_uses_scarcity_ceiling`;  `zero_demand_zero_supply_keeps_price`;  `route_closure_reduces_only_affected_trade`;  `imports_respect_capacity_and_contract`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/markets.test.ts` covering: `zero_supply_uses_scarcity_ceiling`, `zero_demand_zero_supply_keeps_price`, `route_closure_reduces_only_affected_trade`, `imports_respect_capacity_and_contract`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `src/simulation/systems/economy/budget.ts`, `inflation.ts`, `construction
 **Interfaces:**
 Export `closeFiscalPeriod`, `calculateInflationPressure`, `advanceConstruction`; maintain separate cash, reserve, debt and ledger balances.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/budget.test.ts` for: `surplus_reduces_debt_then_increases_reserves`;  `deficit_draws_reserves_then_borrows`;  `budget_identity_reconciles`;  `construction_requires_reserved_inputs_and_completes_at_100_percent`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/economy/budget.test.ts` covering: `surplus_reduces_debt_then_increases_reserves`, `deficit_draws_reserves_then_borrows`, `budget_identity_reconciles`, `construction_requires_reserved_inputs_and_completes_at_100_percent`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
