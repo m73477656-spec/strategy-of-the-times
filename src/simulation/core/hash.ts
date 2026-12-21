@@ -18,14 +18,7 @@ function isMapLike(value: object): value is ReadonlyMap<unknown, unknown> {
 }
 
 function isSetLike(value: object): value is ReadonlySet<unknown> {
-  const candidate = value as Partial<ReadonlySet<unknown>>;
-
-  return (
-    typeof candidate.has === "function" &&
-    typeof candidate.values === "function" &&
-    typeof candidate.size === "number" &&
-    typeof candidate.add !== "function"
-  );
+  return value instanceof Set;
 }
 
 function stableSerialize(value: unknown, ancestors: WeakSet<object>): string {
@@ -52,10 +45,8 @@ function stableSerialize(value: unknown, ancestors: WeakSet<object>): string {
       throw new TypeError(`World state hash does not support ${typeof value} values.`);
     case "object":
       break;
-    default: {
-      const exhaustive: never = value;
-      return exhaustive;
-    }
+    default:
+      throw new TypeError("Unsupported value in canonical world state.");
   }
 
   const objectValue = value as object;
