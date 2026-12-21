@@ -21,7 +21,8 @@ import { DiplomacyView } from "./views/DiplomacyView";
 import { MilitaryView } from "./views/MilitaryView";
 import { PoliticsView } from "./views/PoliticsView";
 import { OverviewView } from "./views/OverviewView";
-import type { SimulationWorkerResponse } from "./worker/protocol";\nimport "./game.css";
+import type { SimulationWorkerResponse } from "./worker/protocol";
+import "./game.css";
 
 type ViewId = "map" | "overview" | "economy" | "diplomacy" | "military" | "politics";
 type MapMode = "flat" | "globe";
@@ -73,7 +74,17 @@ function categoryLabel(category: string): string {
 }
 
 export default function GameApp() {
-  const [game, setGame] = useState<GameState>(() => createInitialGame());\n  const gameRef = useRef(game);\n  const workerRef = useRef<Worker | null>(null);\n  const requestIdRef = useRef(0);\n  const pendingRequestRef = useRef<number | null>(null);\n  const [isAdvancing, setIsAdvancing] = useState(false);
+  const [game, setGame] = useState<GameState>(() => createInitialGame());
+  const gameRef = useRef(game);
+  const workerRef = useRef<Worker | null>(null);
+  const requestIdRef = useRef(0);
+  const pendingRequestRef = useRef<number | null>(null);
+  const [isAdvancing, setIsAdvancing] = useState(false);
+  const gameRef = useRef(game);
+  const workerRef = useRef<Worker | null>(null);
+  const requestIdRef = useRef(0);
+  const pendingRequestRef = useRef<number | null>(null);
+  const [isAdvancing, setIsAdvancing] = useState(false);
   const [activeView, setActiveView] = useState<ViewId>("map");
   const [selectedCountryId, setSelectedCountryId] = useState(game.playerCountryId);
   const [mapMode, setMapMode] = useState<MapMode>("flat");
@@ -108,6 +119,42 @@ export default function GameApp() {
       .slice(0, 9);
   }, [countries, search]);
 
+  gameRef.current = game;
+
+  useEffect(() => {
+    if (typeof Worker === "undefined") return;
+    const worker = new Worker(
+      new URL("./worker/simulation.worker.ts", import.meta.url),
+      { type: "module" }
+    );
+    workerRef.current = worker;
+
+    worker.onmessage = (event: MessageEvent<SimulationWorkerResponse>) => {
+      if (event.data.requestId !== pendingRequestRef.current) return;
+      pendingRequestRef.current = null;
+      setIsAdvancing(false);
+      if (event.data.type === "ADVANCED") {
+        setGame(event.data.state);
+      } else {
+        setNotice(event.data.message);
+      }
+    };
+
+    worker.onerror = (event) => {
+      pendingRequestRef.current = null;
+      setIsAdvancing(false);
+      workerRef.current = null;
+      worker.terminate();
+      setAutoPlay(false);
+      setNotice(`Фоновый расчёт остановлен: ${event.message}. Дальнейшие ходы будут рассчитаны в основном потоке.`);
+    };
+
+    return () => {
+      worker.terminate();
+      workerRef.current = null;
+    };
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     setMapStatus("loading");
@@ -126,13 +173,35 @@ export default function GameApp() {
     return () => controller.abort();
   }, []);
 
+  const requestAdvance = useCallback((months = 1) => {
+    if (pendingRequestRef.current !== null) return;
+    const current = gameRef.current;
+    const worker = workerRef.current;
+    if (!worker) {
+      setGame(advanceMonths(current, months));
+      return;
+    }
+
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+    pendingRequestRef.current = requestId;
+    setIsAdvancing(true);
+    worker.postMessage({
+      type: "ADVANCE_MONTHS",
+      requestId,
+      state: current,
+      months
+    });
+  }, []);
+
   useEffect(() => {
     if (!autoPlay) return;
-    const intervalId = window.setInterval(() => {
-      setGame((current) => advanceMonths(current, 1));
-    }, Math.max(500, 2200 / speed));
+    const intervalId = window.setInterval(
+      () => requestAdvance(1),
+      Math.max(500, 2200 / speed)
+    );
     return () => window.clearInterval(intervalId);
-  }, [autoPlay, speed]);
+  }, [autoPlay, speed, requestAdvance]);
 
   useEffect(() => {
     if (!notice) return;
@@ -156,7 +225,7 @@ export default function GameApp() {
   }
 
   function advanceOneMonth() {
-    setGame((current) => advanceMonths(current, 1));
+    requestAdvance(1);
   }
 
   async function handleSave() {
@@ -251,8 +320,8 @@ export default function GameApp() {
             <option value={2}>2×</option>
             <option value={4}>4×</option>
           </select>
-          <button className="advance-button" type="button" onClick={advanceOneMonth}>
-            Следующий месяц <span>→</span>
+          <button className="advance-button" type="button" onClick={advanceOneMonth} disabled={isAdvancing}>
+            {isAdvancing ? "Расчёт мира…" : "Следующий месяц"} <span>→</span>
           </button>
         </div>
 
