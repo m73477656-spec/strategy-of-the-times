@@ -151,15 +151,19 @@ Map layers: political owner, controller, claims, terrain, population, output, re
 
 ## 15. Approval gate
 
-Before implementation, approve: world hierarchy and ownership/control model; tick order and deterministic command model; formulas and units; campaign date and baseline dataset policy; province-resolution/geographic-data strategy; first end-to-end playable slice.
+The owner has approved the v1.0 architecture and GDD as the main project foundation. Before implementation, the three remaining content/performance gates must close: (1) approval of the concrete 196-actor political roster, (2) approval of the commercially redistributable boundary source after file-level audit, and (3) selection of province count after 20k/50k/75k/100k benchmarks. The mandatory World Baseline / Actor Knowledge separation below is part of the approved design specification, not an optional fourth roster/geodata gate. A separate owner command is required before any implementation begins.
 
-No implementation is authorized by this draft. After design approval, create separate test-first Superpowers implementation plans per independently testable subsystem.
+## 16. Temporal data model: World Baseline and Actor Knowledge — mandatory amendment to v1.0
 
-## 16. Approved campaign epoch and data cutoff — v1.0
+The main campaign begins at **2025-01-01 00:00 UTC**. **World Baseline** is the actual factual state represented at that epoch. **Actor Knowledge** is a distinct, actor-scoped model of what each government, intelligence service, and player actor could access by that epoch. There is no single global publication cutoff for reconstructing historical truth.
 
-The main campaign begins at **2025-01-01 00:00 UTC**. The initial scenario information cutoff is also **2025-01-01**. Every datum separates `validAt` (what date/period it describes) from `publishedAt` (when it became available). When 2024 annual data was not published by the cutoff, use the latest pre-cutoff observation or a documented estimate; do not backfill with later-published data without labeling it as a post-cutoff scenario revision.
+Every fact separates `validAt` (when it is true), `observationPeriod` (the period measured), and `publishedAt` (when its source became publicly available). It also records immutable `sourceVersion`, actor-specific `knownAt`, categorical `confidence`, source, licence, method, uncertainty, data class and lineage. `knownAt` belongs to an actor-scoped knowledge record and must not be treated as a global fact timestamp.
 
-Historical/statistical values, documented estimates and gameplay parameters are separate non-interchangeable categories. Every value stores source, publisher, release, URL, retrieval time, license, checksum, unit, reference period, transformation, uncertainty, confidence and lineage. Derived values inherit the least factual category of their inputs; use of a gameplay coefficient makes the result gameplay-derived.
+A source published after 2025-01-01 may be used for World Baseline when it genuinely describes that epoch and the retrospective publication, revision vintage, source method, uncertainty and licence are documented. That source cannot enter initial Actor Knowledge unless the actor's access by 2025-01-01 is independently evidenced. It can become known later through publication, intelligence acquisition, reconnaissance, diplomatic communication, trade observation or explicit knowledge-sharing event.
+
+World Baseline and authoritative WorldState resolve actual outcomes. AI planners and player decision-support interfaces receive only `ActorKnowledgeReadModel(actorId, asOfTick)`, not unfiltered truth or another actor's private reports. An AI may hold incomplete, stale, disputed, mistaken or deceptive assessments. Unknown information is never converted to zero. The same rules apply to military order-of-battle data, economic capacity/stocks, diplomacy, recognition and strategic infrastructure.
+
+Historical/statistical values, documented estimates and gameplay parameters remain separate non-interchangeable categories. Derived values preserve source lineage and inherit the least factual class of their inputs; use of a gameplay coefficient makes the result gameplay-derived.
 
 ## 17. Province resolution decision — v1.0
 
@@ -188,7 +192,7 @@ The initial v0.1 documents contained formula ambiguities now corrected in the co
 These are design corrections, not implementation claims.
 
 
-## 18. Approved temporal amendment and supporting content registries
+## 20. Approved temporal amendment and supporting content registries
 
 The owner-approved v1.0 architecture is amended by this mandatory clarification: World Baseline and Actor Knowledge are separate data domains. The implementation plans must enforce the same actor-read boundary, provenance metadata and no-leak tests. See [2025 World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), and [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md).
 
