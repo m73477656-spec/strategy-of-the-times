@@ -21,7 +21,7 @@ The initial values for population, output, budget, stability, industry, research
 
 Map geometry is the bundled Natural Earth Admin 0 Countries 1:50m GeoJSON dataset. It contains 242 generalized country/area features, is marked Public Domain in `public/data/sources.json`, and is used for strategic overview only. It is not province-level geometry and does not establish legal sovereignty, disputed ownership or control.
 
-This build is a playable systems slice, not the complete grand strategy described in the master prompt. Fronts, logistics networks, combat resolution, research trees, detailed production chains, intelligence, constitutional politics, save migrations beyond v1 and a fully independent simulation worker remain future implementation work.
+This build is a playable systems slice, not the complete grand strategy described in the master prompt. Fronts, logistics networks, combat resolution, research trees, detailed production chains, intelligence, constitutional politics, full logistics, combat and AI subsystems, deeper integration with the shared deterministic engine kernel, and save migrations beyond v1 remain future implementation work. Monthly world advancement in this prototype already runs in a Web Worker, with a main-thread fallback.
 
 ## Runtime
 
@@ -29,6 +29,7 @@ This build is a playable systems slice, not the complete grand strategy describe
 - Zustand retained for presentation state foundations
 - Three.js + React Three Fiber for the globe
 - Pure TypeScript campaign simulation modules
+- Web Worker for monthly world advancement, with a main-thread fallback
 - IndexedDB for local saves
 - Vitest, React Testing Library, Playwright and ESLint
 
