@@ -47,10 +47,9 @@ describe("candidate 2025 country and territorial registry", () => {
       sourceSection: "Mandatory special-entity treatment"
     };
 
-    expect(validateTerritorialEntity(specialTerritory)).toMatchObject({
-      valid: true,
-      playableCountryId: undefined
-    });
+    const validation = validateTerritorialEntity(specialTerritory);
+    expect(validation.valid).toBe(true);
+    expect(validation.playableCountryId).toBeUndefined();
 
     const registry = createCountryRegistry(
       candidateRoster,
@@ -110,16 +109,17 @@ describe("candidate 2025 country and territorial registry", () => {
   });
 
   it("rejects a territory record that has no stable ID or source lineage", () => {
-    expect(() =>
-      validateTerritorialEntity({
-        id: "",
-        displayName: "Unknown",
-        entityType: "other",
-        status: "unresolved",
-        geometryStatus: "not-imported",
-        sourceDocument: "",
-        sourceSection: ""
-      } as TerritorialEntityDefinition)
-    ).toMatchObject({ valid: false });
+    const validation = validateTerritorialEntity({
+      id: "",
+      displayName: "Unknown",
+      entityType: "other",
+      status: "unresolved",
+      geometryStatus: "not-imported",
+      sourceDocument: "",
+      sourceSection: ""
+    } as TerritorialEntityDefinition);
+
+    expect(validation.valid).toBe(false);
+    expect(validation.errors.length).toBeGreaterThan(0);
   });
 });

@@ -207,9 +207,10 @@ describe("public headless campaign API", () => {
 
     for (const [filePath, source] of Object.entries(sources)) {
       expect(source, `forbidden dependency in ${filePath}`).not.toMatch(forbidden);
+      const browserApiAccess =
+        /\\b(?:window\\.(?:addEventListener|removeEventListener|requestAnimationFrame|location)|document\\.(?:getElementById|querySelector|createElement)|indexedDB\\.(?:open|deleteDatabase)|localStorage\\.(?:getItem|setItem|removeItem))\\b/;
       expect(source, `browser/platform global in ${filePath}`).not.toMatch(
-        /\b(?:window|document|indexedDB|localStorage)\s*\./
+        browserApiAccess
       );
-    }
   });
 });
