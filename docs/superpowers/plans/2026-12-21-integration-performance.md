@@ -43,7 +43,7 @@ Create `data/scenarios/campaign-2025/manifest.json`, `scripts/validate-campaign.
 **Interfaces:**
 Bind exact start date, knowledge cutoff, roster, boundary release, ruleset, source manifest and license manifest.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/campaign/scenario-manifest.test.ts` for: `exactly_196_playable_countries`;  `no_post_cutoff_source_without_exception`;  `all_factual_fields_have_provenance`;  `all_territories_have_status_and_parentage`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/campaign/scenario-manifest.test.ts` covering: `exactly_196_playable_countries`, `no_post_cutoff_source_without_exception`, `all_factual_fields_have_provenance`, `all_territories_have_status_and_parentage`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `tests/integration/campaign/coupled-systems.test.ts` and fixtures.
 **Interfaces:**
 Run mobilization→labor→output→budget; production→stockpile→reinforcement; sanctions→trade→prices→production; supply→combat→occupation→diplomacy.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/campaign/coupled-systems.test.ts` for: `mobilization_reduces_factory_labor`;  `unit_equipment_requires_production_and_delivery`;  `sanctions_change_only_covered_flows`;  `combat_changes_control_not_legal_owner`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/campaign/coupled-systems.test.ts` covering: `mobilization_reduces_factory_labor`, `unit_equipment_requires_production_and_delivery`, `sanctions_change_only_covered_flows`, `combat_changes_control_not_legal_owner`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `tests/simulation/campaign-10-year.test.ts`, `state-hash-regressions.json
 **Interfaces:**
 Run fixed-seed 1/5/10-year scenarios; compare state hashes and invariants; record all rule/data versions.
 
-- [ ] **Step 1: Write failing tests** in `tests/simulation/campaign-10-year.test.ts` for: `same_seed_same_hash`;  `population_and_stockpile_conservation_hold`;  `no_negative_inventory_or_nan`;  `event_causality_is_complete`..
+- [ ] **Step 1: Write failing tests** in `tests/simulation/campaign-10-year.test.ts` covering: `same_seed_same_hash`, `population_and_stockpile_conservation_hold`, `no_negative_inventory_or_nan`, `event_causality_is_complete`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `scripts/benchmark-simulation.ts`, `tests/performance/`, and benchmark re
 **Interfaces:**
 Benchmark 20k/50k/75k/100k provinces × 196 countries in peace, crisis, one-front and multi-front states; report p50/p95/p99 and allocations.
 
-- [ ] **Step 1: Write failing tests** in `tests/performance/simulation-benchmark.test.ts` for: `benchmark_records_reference_hardware`;  `ai_budget_reported_by_tier`;  `tick_latency_reported_by_phase`;  `memory_drift_reported_over_30_minutes`..
+- [ ] **Step 1: Write failing tests** in `tests/performance/simulation-benchmark.test.ts` covering: `benchmark_records_reference_hardware`, `ai_budget_reported_by_tier`, `tick_latency_reported_by_phase`, `memory_drift_reported_over_30_minutes`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `scripts/benchmark-map.ts`, `tests/performance/map/`, and Playwright perf
 **Interfaces:**
 Measure globe/flat map frame time, draw calls, geometry memory, picking latency, resize and context recovery at each LOD.
 
-- [ ] **Step 1: Write failing tests** in `tests/performance/map/map-benchmark.test.ts` for: `lod_reduces_draw_cost`;  `province_picking_within_budget`;  `no_geometry_rebuild_each_frame`;  `context_recovery_preserves_state`..
+- [ ] **Step 1: Write failing tests** in `tests/performance/map/map-benchmark.test.ts` covering: `lod_reduces_draw_cost`, `province_picking_within_budget`, `no_geometry_rebuild_each_frame`, `context_recovery_preserves_state`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -188,7 +188,7 @@ Create `docs/quality/release-checklist.md`, `scripts/audit-provenance.ts`, and C
 **Interfaces:**
 Require typecheck, lint, unit/integration/simulation/browser tests, data/license audit, migration tests and performance report artifact.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/release/provenance-audit.test.ts` for: `synthetic_data_is_flagged`;  `all_source_licenses_approved`;  `no_open_critical_invariant_failures`;  `release_manifest_is_reproducible`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/release/provenance-audit.test.ts` covering: `synthetic_data_is_flagged`, `all_source_licenses_approved`, `no_open_critical_invariant_failures`, `release_manifest_is_reproducible`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
