@@ -31,7 +31,7 @@ Do not begin an independent task while prior checks fail. Unexpected failure req
 - Valid region/country references and adjacency endpoints.
 - No impossible self-adjacency unless explicitly tagged.
 - Valid resource/population units and date coverage.
-- Provenance for every factual field.
+- Provenance for every factual field, including separate World Baseline and actor-scoped Actor Knowledge metadata.
 - License/attribution manifest for each external dataset.
 
 GeoJSON feature count is not equal to playable state count. Dependencies, overseas territories, disputed areas and special features require explicit classification.
@@ -45,7 +45,7 @@ A playable slice is not accepted merely because the globe renders.
 ## 5. Phased roadmap
 
 ### Phase 0 — Design and data governance
-Deliver approved GDD, architecture, units, launch roster policy, source/license registry, province-resolution decision and benchmark definition. Gate: owner approves design; data audit documents source coverage and gaps.
+Maintain the approved GDD and architecture; close the political roster, commercial source/licence audit, source coverage, and 20k/50k/75k/100k benchmark-methodology gates. Gate: owner explicitly approves the roster/source/count decisions; World Baseline and Actor Knowledge contracts and no-leak tests are accepted.
 
 ### Phase 1 — Engine kernel
 Deliver strict TypeScript engine package, fixed-point utilities, seeded PRNG, command/event contracts, deterministic scheduler, state hash and atomic tick. Gate: replay equality and failed-tick rollback tests.
@@ -137,12 +137,31 @@ A plan is executable only after its upstream dependency gates pass. Each task fo
 - [ ] The exact 196-country playable roster and disputed-status policy are approved.
 - [ ] The pre-2025 boundary release, per-file licenses and checksums are archived.
 - [ ] Hybrid province split rules are reproducible; final province count is benchmarked.
-- [ ] Campaign baseline facts use the 2025-01-01 knowledge cutoff.
+- [ ] World Baseline and actor-scoped Actor Knowledge are separate, with retrospective late-published facts permitted only for baseline truth unless an earlier actor access path is proven.
 - [ ] Every fact/estimate/gameplay value has the correct category and provenance.
 - [ ] Population, money, resource, equipment, movement, control and ownership invariants pass.
 - [ ] Daily/weekly/monthly/quarterly cadence is implemented without skipped mandatory systems.
-- [ ] Benchmarks include 20k/50k/75k/100k provinces and all 196 countries.
+- [ ] Benchmarks include 20k/50k/75k/100k provinces and all 196 country actors, with measured results separated from workload projections.
 - [ ] Browser QA covers globe and flat map, selection, overlays, context loss, keyboard and reduced motion.
 - [ ] Save/load and replay preserve deterministic state hash and RNG/event cursors.
 - [ ] All source licenses permit the intended redistribution and commercial use.
 - [ ] No critical test, provenance, migration, determinism or performance blocker is waived silently.
+
+
+## 11. Temporal-information test gate
+
+Before the country AI, intelligence, economy and diplomacy are accepted, the test suite must prove:
+- late-published historical evidence can improve World Baseline when it describes the 2025 epoch, while remaining absent from initial Actor Knowledge;
+- public release timing gates each actor's knowledge;
+- private intelligence is visible only to the acquiring actor or explicit recipients;
+- AI receives an actor-scoped read model and has no access to omniscient WorldBaseline/WorldState interfaces;
+- a secret treaty, hidden deployment or private stockpile can exist in truth without being visible to every country;
+- stale/unknown reports remain distinct from true zero values;
+- save/reload and seeded replay preserve per-actor knowledge, source lineage and acquisition events.
+
+## 12. Supporting content and gate documents
+
+- Political proposal: [196-country roster](../game-design/country-roster-196.md).
+- Boundary rights review: [geodata source and licence audit](../game-design/geodata-source-license-audit.md).
+- Benchmark design: [province-scale benchmark methodology](province-scale-benchmark-methodology.md).
+- Temporal source contract: [World Baseline and Actor Knowledge](../game-design/2025-world-data-and-province-resolution.md).
