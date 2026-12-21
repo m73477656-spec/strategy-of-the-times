@@ -106,3 +106,25 @@ Edge cases: islands require sea/air supply or local stock; enclaves require tran
 - Province transfer updates country totals exactly once and preserves owner history.
 - Bidirectional graph edges are symmetric; one-way canals/lanes are explicitly directed.
 - Reordering map features does not change IDs or ownership.
+
+## 12. Control-progress correction — v1.0
+
+Control progress is keyed by `(provinceId, candidateControllerId)`; it is never one shared scalar when several factions are present. For candidate c:
+
+- `garrisonCoverage = clamp(effectiveGarrison / requiredSecurity, 0, 1)`
+- `supplyCoverage = clamp(deliveredSupply / max(requiredSupply, epsilon), 0, 1)`
+- `presence = 1` only if a valid force is physically present and hostile combat presence is suppressed; otherwise 0.
+- `candidatePressure = presence × (0.40*garrisonCoverage + 0.25*supplyCoverage + 0.20*localSecurity + 0.15*communicationsAndMobility)`
+- `oppositionPressure = clamp(defendingForcePower / max(candidateForcePower + defendingForcePower, epsilon), 0, 1)`
+- `dailyDelta = 0.08 × (candidatePressure - oppositionPressure) × (1 - 0.5*resistance)`
+- `progress[c,t+1] = clamp(progress[c,t] + dailyDelta, 0, 1)`
+
+This is an initial gameplay model, not a legal definition of effective control. A candidate can become controller only if progress ≥ 0.75, presence=1, no unresolved active battle prevents control, and occupation authority is valid. If no candidate meets the transition conditions, existing controller remains. Liberation/reversion is a separate validated transition; it must not be inferred solely from progress falling below a threshold. Ties are resolved by documented command/force priority and stable actor ID.
+
+The exact progress rate and weights are versioned gameplay parameters. A test must cover two competing occupiers, no supply, zero garrison, presence absent, and a liberation transition.
+
+## 13. Campaign geography and province resolution — v1.0
+
+Use the hybrid ADM2 strategy specified in [2025 World Baseline and Province Resolution](2025-world-data-and-province-resolution.md). The selected boundary release must be pre-cutoff and archived. ADM1 is a region grouping, not a universal game-province limit. A game province may be an ADM2 polygon or a documented child subdivision. Each child stores source parent, split recipe, topology checksum and aggregation weights.
+
+Strategic locations such as airfields, ports, bases, factories and bridges are initially point/node entities attached to a province; they are not automatically separate provinces. Split a province only when the split creates meaningful maneuver/control gameplay and passes geometry, population and economy reconciliation tests.
