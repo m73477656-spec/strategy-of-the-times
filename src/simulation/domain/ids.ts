@@ -13,6 +13,8 @@ export type UnitId = BrandedId<"UnitId">;
 export type WarId = BrandedId<"WarId">;
 export type TreatyId = BrandedId<"TreatyId">;
 export type EventId = BrandedId<"EventId">;
+export type CommandId = BrandedId<"CommandId">;
+export type IdempotencyKey = BrandedId<"IdempotencyKey">;
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
@@ -63,4 +65,12 @@ export function toTreatyId(value: string): TreatyId {
 
 export function toEventId(value: string): EventId {
   return toBrandedId(value, "EventId");
+}
+
+export function toCommandId(value: string): CommandId {
+  return toBrandedId(value, "CommandId");
+}
+
+export function toIdempotencyKey(value: string): IdempotencyKey {
+  return toBrandedId(value, "IdempotencyKey");
 }
