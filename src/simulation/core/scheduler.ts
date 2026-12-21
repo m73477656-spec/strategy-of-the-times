@@ -1,12 +1,13 @@
 import type { WorldState } from "../domain/world-state";
+import type { CountryId, ProvinceId, TreatyId, UnitId, WarId } from "../domain/ids";
 
 export const SIMULATION_PHASES = [
   "commands",
   "diplomacy-triggers",
+  "critical-logistics",
   "unit-movement",
   "active-front-combat",
   "active-occupation-security",
-  "critical-logistics",
   "stockout-price-response",
   "event-expiry",
   "weekly-logistics",
@@ -66,11 +67,11 @@ export interface SimulationStateWriter<
   TWarState,
   TTreatyState
 > {
-  setCountryState(id: string, value: TCountryState): void;
-  setProvinceState(id: string, value: TProvinceState): void;
-  setUnitState(id: string, value: TUnitState): void;
-  setWarState(id: string, value: TWarState): void;
-  setTreatyState(id: string, value: TTreatyState): void;
+  setCountryState(id: CountryId, value: TCountryState): void;
+  setProvinceState(id: ProvinceId, value: TProvinceState): void;
+  setUnitState(id: UnitId, value: TUnitState): void;
+  setWarState(id: WarId, value: TWarState): void;
+  setTreatyState(id: TreatyId, value: TTreatyState): void;
   emitEvent(event: import("./events").GameEvent): void;
 }
 

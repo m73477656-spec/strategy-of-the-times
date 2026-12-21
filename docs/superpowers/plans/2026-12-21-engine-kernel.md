@@ -61,10 +61,12 @@
 **Interfaces:** `advanceOneDay(state, eventLedger, systems): TickResult`. Systems declare phase, cadence, priority, read/write sets, dependencies and optional isolated RNG stream key. Earlier phase outputs become visible only to later systems; each tick commits state, event cursor and RNG atomically.
 
 - [x] Add test-first integration cases for deterministic state hash, full rollback, stable system order, phase isolation and monthly cadence. RED recorded in CI run #16 (`50906395550`): missing state-hash module, 24 preceding tests passed.
-- [ ] Implement deterministic system scheduler and cadence gates.
-- [ ] Implement staged writes for country/province/unit/war/treaty state and event ledger.
-- [ ] Preserve independent, versioned RNG streams in WorldState.
-- [ ] Verify tick commit/rollback with the focused integration suite and all quality gates.
+- [x] Add deterministic phase ordering with stable priorities and dependency validation.
+- [x] Add daily, weekly, monthly, quarterly and major-event cadence gates using the Gregorian baseline calendar.
+- [x] Add staged writes for country/province/unit/war/treaty state and append-only event ledger.
+- [x] Enforce declared RNG reads/writes and preserve independent, versioned streams in WorldState.
+- [x] Add O(1) campaign/ledger invariants at tick start and commit; leave high-cardinality conservation checks to changed-entity validators.
+- [ ] Verify tick commit/rollback with focused integration tests and all quality gates after scheduler contract alignment.
 
 ## Task 5 — Public engine API and headless harness
 

@@ -4,384 +4,36 @@ import {
   nextUint64,
   type RngState
 } from "./rng";
-import { appendEvent, type EventLedger, type GameEvent } from "./events";
-import { assertWorldStateInvariants } from "./invariants";
+import {
+  appendEvent,
+  EventLedgerIntegrityError,
+  type EventLedger,
+  type GameEvent
+} from "./events";
 import {
   isSystemDue,
   sortSimulationSystems,
   type SimulationRandom,
+  type SimulationResource,
   type SimulationStateWriter,
-  type SimulationSystem,
-  type SimulationSystemContext,
-  type StateResource
+  type SimulationSystem
 } from "./scheduler";
+import { assertWorldStateInvariants } from "./invariants";
 import type {
-  CampaignId,
   CountryId,
   ProvinceId,
   TreatyId,
   UnitId,
   WarId
 } from "../domain/ids";
-import type { WorldState } from "../domain/world-state";
-
-interface StatePatches<
-  TCountryState,
-  TProvinceState,
-  TUnitState,
-  TWarState,
-  TTreatyState
-> {
-  readonly countries: Map<CountryId, TCountryState>;
-  readonly provinces: Map<ProvinceId, TProvinceState>;
-  readonly units: Map<UnitId, TUnitState>;
-  readonly wars: Map<WarId, TWarState>;
-  readonly treaties: Map<TreatyId, TTreatyState>;
-  readonly rngStreams: Map<string, RngState>;
-}
-
-/**
- * Persistent snapshot map: an immutable delta overlay over a shared root map.
- * A tick copies only accumulated changed keys, not an entire high-cardinality
- * entity index. Reads and iteration are deterministic and insertion-order free.
- */
-class SnapshotReadonlyMap<K extends string, V> implements ReadonlyMap<K, V> {
-  readonly #root: ReadonlyMap<K, V>;
-  readonly #delta: ReadonlyMap<K, V>;
-
-  constructor(root: ReadonlyMap<K, V>, delta: ReadonlyMap<K, V>) {
-    this.#root = root;
-    this.#delta = new Map(delta);
-    Object.freeze(this);
-  }
-
-  get root(): ReadonlyMap<K, V> {
-    return this.#root;
-  }
-
-  get delta(): ReadonlyMap<K, V> {
-    return this.#delta;
-  }
-
-  get size(): number {
-    let count = this.#root.size;
-    for (const key of this.#delta.keys()) {
-      if (!this.#root.has(key)) {
-        count += 1;
-      }
-    }
-    return count;
-  }
-
-  get(key: K): V | undefined {
-    return this.#delta.has(key) ? this.#delta.get(key) : this.#root.get(key);
-  }
-
-  has(key: K): boolean {
-    return this.#delta.has(key) || this.#root.has(key);
-  }
-
-  *entries(): IterableIterator<[K, V]> {
-    const keys = new Set<K>([...this.#root.keys(), ...this.#delta.keys()]);
-    const sortedKeys = [...keys].sort((left, right) =>
-      left < right ? -1 : left > right ? 1 : 0
-    );
-
-    for (const key of sortedKeys) {
-      yield [key, this.get(key) as V];
-    }
-  }
-
-  *keys(): IterableIterator<K> {
-    for (const [key] of this.entries()) {
-      yield key;
-    }
-  }
-
-  *values(): IterableIterator<V> {
-    for (const [, value] of this.entries()) {
-      yield value;
-    }
-  }
-
-  forEach(
-    callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void,
-    thisArg?: unknown
-  ): void {
-    for (const [key, value] of this.entries()) {
-      callbackfn.call(thisArg, value, key, this);
-    }
-  }
-
-  [Symbol.iterator](): IterableIterator<[K, V]> {
-    return this.entries();
-  }
-
-  get [Symbol.toStringTag](): string {
-    return "SnapshotReadonlyMap";
-  }
-}
-
-class StagedReadonlyMap<K extends string, V> implements ReadonlyMap<K, V> {
-  readonly #base: ReadonlyMap<K, V>;
-  readonly #patches: ReadonlyMap<K, V>;
-  readonly #assertReadable: () => void;
-
-  constructor(
-    base: ReadonlyMap<K, V>,
-    patches: ReadonlyMap<K, V>,
-    assertReadable: () => void
-  ) {
-    this.#base = base;
-    this.#patches = patches;
-    this.#assertReadable = assertReadable;
-    Object.freeze(this);
-  }
-
-  get size(): number {
-    this.#assertReadable();
-
-    let result = this.#base.size;
-    for (const key of this.#patches.keys()) {
-      if (!this.#base.has(key)) {
-        result += 1;
-      }
-    }
-
-    return result;
-  }
-
-  get(key: K): V | undefined {
-    this.#assertReadable();
-
-    return this.#patches.has(key)
-      ? this.#patches.get(key)
-      : this.#base.get(key);
-  }
-
-  has(key: K): boolean {
-    this.#assertReadable();
-    return this.#patches.has(key) || this.#base.has(key);
-  }
-
-  *entries(): IterableIterator<[K, V]> {
-    this.#assertReadable();
-
-    const keys = new Set<K>([...this.#base.keys(), ...this.#patches.keys()]);
-    const sortedKeys = [...keys].sort((left, right) =>
-      left < right ? -1 : left > right ? 1 : 0
-    );
-
-    for (const key of sortedKeys) {
-      const value = this.#patches.has(key)
-        ? this.#patches.get(key)
-        : this.#base.get(key);
-
-      yield [key, value as V];
-    }
-  }
-
-  *keys(): IterableIterator<K> {
-    for (const [key] of this.entries()) {
-      yield key;
-    }
-  }
-
-  *values(): IterableIterator<V> {
-    for (const [, value] of this.entries()) {
-      yield value;
-    }
-  }
-
-  forEach(
-    callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void,
-    thisArg?: unknown
-  ): void {
-    this.#assertReadable();
-
-    for (const [key, value] of this.entries()) {
-      callbackfn.call(thisArg, value, key, this);
-    }
-  }
-
-  [Symbol.iterator](): IterableIterator<[K, V]> {
-    return this.entries();
-  }
-
-  get [Symbol.toStringTag](): string {
-    return "StagedReadonlyMap";
-  }
-}
-
-function assertResourceRead(
-  reads: ReadonlySet<StateResource>,
-  resource: StateResource,
-  systemId: string
-): void {
-  if (!reads.has(resource)) {
-    throw new Error(
-      `System ${systemId} attempted undeclared read of resource "${resource}".`
-    );
-  }
-}
-
-function assertResourceWrite(
-  writes: ReadonlySet<StateResource>,
-  resource: StateResource,
-  systemId: string
-): void {
-  if (!writes.has(resource)) {
-    throw new Error(
-      `System ${systemId} attempted undeclared write of resource "${resource}".`
-    );
-  }
-}
-
-function createStateView<
-  TCountryState,
-  TProvinceState,
-  TUnitState,
-  TWarState,
-  TTreatyState
->(
-  base: WorldState<
-    TCountryState,
-    TProvinceState,
-    TUnitState,
-    TWarState,
-    TTreatyState
-  >,
-  eventLedger: EventLedger,
-  patches: StatePatches<
-    TCountryState,
-    TProvinceState,
-    TUnitState,
-    TWarState,
-    TTreatyState
-  >,
-  reads: ReadonlySet<StateResource>,
-  systemId: string
-): WorldState<
-  TCountryState,
-  TProvinceState,
-  TUnitState,
-  TWarState,
-  TTreatyState
-> {
-  const read = (resource: StateResource): void =>
-    assertResourceRead(reads, resource, systemId);
-
-  const view = {
-    get campaign() {
-      read("campaign");
-      return base.campaign;
-    },
-    get countries() {
-      read("countries");
-      return new StagedReadonlyMap(
-        base.countries,
-        patches.countries,
-        () => read("countries")
-      );
-    },
-    get provinces() {
-      read("provinces");
-      return new StagedReadonlyMap(
-        base.provinces,
-        patches.provinces,
-        () => read("provinces")
-      );
-    },
-    get units() {
-      read("units");
-      return new StagedReadonlyMap(
-        base.units,
-        patches.units,
-        () => read("units")
-      );
-    },
-    get wars() {
-      read("wars");
-      return new StagedReadonlyMap(
-        base.wars,
-        patches.wars,
-        () => read("wars")
-      );
-    },
-    get treaties() {
-      read("treaties");
-      return new StagedReadonlyMap(
-        base.treaties,
-        patches.treaties,
-        () => read("treaties")
-      );
-    },
-    get rngStreams() {
-      read("rngStreams");
-      return new StagedReadonlyMap(
-        base.rngStreams,
-        patches.rngStreams,
-        () => read("rngStreams")
-      );
-    },
-    get eventCursor() {
-      read("events");
-      return eventLedger.nextSequence - 1;
-    }
-  };
-
-  return Object.freeze(view) as WorldState<
-    TCountryState,
-    TProvinceState,
-    TUnitState,
-    TWarState,
-    TTreatyState
-  >;
-}
-
-function commitMap<K extends string, V>(
-  base: ReadonlyMap<K, V>,
-  patches: ReadonlyMap<K, V>
-): ReadonlyMap<K, V> {
-  if (patches.size === 0) {
-    return base;
-  }
-
-  const root =
-    base instanceof SnapshotReadonlyMap ? base.root : base;
-  const combinedDelta = new Map(
-    base instanceof SnapshotReadonlyMap ? base.delta : []
-  );
-
-  for (const [key, value] of patches) {
-    combinedDelta.set(key, value);
-  }
-
-  return new SnapshotReadonlyMap(root, combinedDelta);
-}
-
-export class SimulationSystemError extends Error {
-  readonly systemId: string;
-
-  constructor(systemId: string, cause: unknown) {
-    const message =
-      cause instanceof Error ? cause.message : "Unknown system error.";
-    super(`Simulation system "${systemId}" failed: ${message}`, { cause });
-    this.name = "SimulationSystemError";
-    this.systemId = systemId;
-  }
-}
-
-export interface AdvanceOneDayOptions {
-  readonly majorEventTypes?: readonly string[];
-}
+import type { RngStreamState, WorldState } from "../domain/world-state";
 
 export interface TickResult<
-  TCountryState,
-  TProvinceState,
-  TUnitState,
-  TWarState,
-  TTreatyState
+  TCountryState = unknown,
+  TProvinceState = unknown,
+  TUnitState = unknown,
+  TWarState = unknown,
+  TTreatyState = unknown
 > {
   readonly state: WorldState<
     TCountryState,
@@ -394,12 +46,70 @@ export interface TickResult<
   readonly executedSystemIds: readonly string[];
 }
 
-/**
- * Executes one deterministic daily tick using resource overlays and a commit
- * barrier. No input object or input Map is mutated. Only maps with staged
- * changes receive a new persistent delta snapshot.
- */
-export function advanceOneDay<
+export class SimulationSystemExecutionError extends Error {
+  readonly systemId: string;
+  readonly originalError: unknown;
+
+  constructor(systemId: string, cause: unknown) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    super(`Simulation system "${systemId}" failed: ${detail}`);
+    this.name = "SimulationSystemExecutionError";
+    this.systemId = systemId;
+    this.originalError = cause;
+  }
+}
+
+function freezeEntity<T>(value: T): T {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    Object.isFrozen(value)
+  ) {
+    return value;
+  }
+
+  for (const child of Object.values(value as Record<string, unknown>)) {
+    freezeEntity(child);
+  }
+
+  return Object.freeze(value);
+}
+
+function assertPermission(
+  systemId: string,
+  declarations: readonly SimulationResource[],
+  resource: SimulationResource,
+  access: "read" | "write"
+): void {
+  if (!declarations.includes(resource)) {
+    throw new Error(
+      `System ${systemId} attempted an undeclared ${access} of "${resource}".`
+    );
+  }
+}
+
+function assertExistingKey<K, V>(
+  map: ReadonlyMap<K, V>,
+  key: K,
+  resource: string
+): void {
+  if (!map.has(key)) {
+    throw new Error(
+      `Cannot update missing ${resource} entity: ${String(key)}.`
+    );
+  }
+}
+
+function freezeRngState(state: RngState): RngStreamState {
+  return Object.freeze({
+    algorithm: state.algorithm,
+    seedExpansion: state.seedExpansion,
+    forkAlgorithm: state.forkAlgorithm,
+    words: state.words
+  });
+}
+
+function updateWorldState<
   TCountryState,
   TProvinceState,
   TUnitState,
@@ -413,6 +123,47 @@ export function advanceOneDay<
     TWarState,
     TTreatyState
   >,
+  changes: {
+    countries?: ReadonlyMap<CountryId, TCountryState>;
+    provinces?: ReadonlyMap<ProvinceId, TProvinceState>;
+    units?: ReadonlyMap<UnitId, TUnitState>;
+    wars?: ReadonlyMap<WarId, TWarState>;
+    treaties?: ReadonlyMap<TreatyId, TTreatyState>;
+    rngStreams?: ReadonlyMap<string, RngStreamState>;
+    eventCursor?: number;
+  }
+): WorldState<
+  TCountryState,
+  TProvinceState,
+  TUnitState,
+  TWarState,
+  TTreatyState
+> {
+  return Object.freeze({ ...state, ...changes });
+}
+
+/**
+ * Advances one deterministic campaign day.
+ *
+ * Each system writes to local staged entity maps and an immutable event ledger.
+ * If any phase fails, no new state is returned and supplied inputs remain
+ * unchanged. Systems execute in scheduler order; staged outputs are visible to
+ * later systems. State, RNG and event cursor commit as one new revision.
+ */
+export function advanceOneDay<
+  TCountryState,
+  TProvinceState = unknown,
+  TUnitState = unknown,
+  TWarState = unknown,
+  TTreatyState = unknown
+>(
+  initialState: WorldState<
+    TCountryState,
+    TProvinceState,
+    TUnitState,
+    TWarState,
+    TTreatyState
+  >,
   initialEventLedger: EventLedger,
   systems: readonly SimulationSystem<
     TCountryState,
@@ -420,8 +171,7 @@ export function advanceOneDay<
     TUnitState,
     TWarState,
     TTreatyState
-  >[],
-  options: AdvanceOneDayOptions = {}
+  >[]
 ): TickResult<
   TCountryState,
   TProvinceState,
@@ -429,66 +179,58 @@ export function advanceOneDay<
   TWarState,
   TTreatyState
 > {
-  assertWorldStateInvariants(state, initialEventLedger);
+  assertWorldStateInvariants(initialState, initialEventLedger);
 
   if (
-    state.campaign.day === Number.MAX_SAFE_INTEGER ||
-    state.campaign.revision === Number.MAX_SAFE_INTEGER
+    initialState.campaign.day === Number.MAX_SAFE_INTEGER ||
+    initialState.campaign.revision === Number.MAX_SAFE_INTEGER
   ) {
-    throw new RangeError("Campaign day or revision cannot be incremented safely.");
+    throw new RangeError(
+      "Campaign day or revision cannot be incremented safely."
+    );
   }
 
-  const targetDay = state.campaign.day + 1;
+  const nextTick = initialState.campaign.day + 1;
   const orderedSystems = sortSimulationSystems(systems);
-  const majorEventTypes = options.majorEventTypes ?? [];
 
-  const patches: StatePatches<
-    TCountryState,
-    TProvinceState,
-    TUnitState,
-    TWarState,
-    TTreatyState
-  > = {
-    countries: new Map(),
-    provinces: new Map(),
-    units: new Map(),
-    wars: new Map(),
-    treaties: new Map(),
-    rngStreams: new Map()
-  };
-
-  let eventLedger = initialEventLedger;
+  let workingState = initialState;
+  let workingEventLedger = initialEventLedger;
   const executedSystemIds: string[] = [];
 
   for (const system of orderedSystems) {
-    if (!isSystemDue(system, targetDay, majorEventTypes)) {
+    const majorEventsThisTick = workingEventLedger.events
+      .filter((event) => event.tick === nextTick)
+      .map((event) => event.eventType);
+
+    if (!isSystemDue(system, nextTick, majorEventsThisTick)) {
       continue;
     }
 
-    const reads = new Set(system.reads);
-    const writes = new Set(system.writes);
-    const streamKey = system.rngStreamKey ?? system.id;
+    const countryUpdates = new Map<CountryId, TCountryState>();
+    const provinceUpdates = new Map<ProvinceId, TProvinceState>();
+    const unitUpdates = new Map<UnitId, TUnitState>();
+    const warUpdates = new Map<WarId, TWarState>();
+    const treatyUpdates = new Map<TreatyId, TTreatyState>();
 
-    let randomState =
-      patches.rngStreams.get(streamKey) ??
-      state.rngStreams.get(streamKey) ??
-      forkRng(createRng(state.campaign.seed), streamKey);
-    let randomWasUsed = false;
+    const streamKey = system.rngStreamKey ?? system.id;
+    assertPermission(system.id, system.reads, "rngStreams", "read");
+    assertPermission(system.id, system.writes, "rngStreams", "write");
+
+    const persistedRng = workingState.rngStreams.get(streamKey);
+    let randomState: RngState = persistedRng
+      ? (persistedRng as RngState)
+      : forkRng(createRng(workingState.campaign.seed), streamKey);
+    let randomUsed = false;
 
     const random: SimulationRandom = Object.freeze({
-      nextUint64(): bigint {
+      nextUint64: (): bigint => {
         const [value, nextState] = nextUint64(randomState);
         randomState = nextState;
-        randomWasUsed = true;
+        randomUsed = true;
         return value;
       },
-      snapshot(): RngState {
-        return randomState;
-      }
+      snapshot: (): RngStreamState => freezeRngState(randomState)
     });
-
-    const requireWrite = (resource: StateResource): void =>
-      assertResourceWrite(writes, resource, system.id);
 
     const writer: SimulationStateWriter<
       TCountryState,
@@ -496,115 +238,147 @@ export function advanceOneDay<
       TUnitState,
       TWarState,
       TTreatyState
-    > = Object.freeze({
-      setCountryState(id: string, value: TCountryState): void {
-        requireWrite("countries");
-        patches.countries.set(id as CountryId, value);
+    > = {
+      setCountryState: (id, value): void => {
+        assertPermission(system.id, system.writes, "countries", "write");
+        assertExistingKey(workingState.countries, id, "country");
+        countryUpdates.set(id, freezeEntity(value));
       },
-      setProvinceState(id: string, value: TProvinceState): void {
-        requireWrite("provinces");
-        patches.provinces.set(id as ProvinceId, value);
+      setProvinceState: (id, value): void => {
+        assertPermission(system.id, system.writes, "provinces", "write");
+        assertExistingKey(workingState.provinces, id, "province");
+        provinceUpdates.set(id, freezeEntity(value));
       },
-      setUnitState(id: string, value: TUnitState): void {
-        requireWrite("units");
-        patches.units.set(id as UnitId, value);
+      setUnitState: (id, value): void => {
+        assertPermission(system.id, system.writes, "units", "write");
+        assertExistingKey(workingState.units, id, "unit");
+        unitUpdates.set(id, freezeEntity(value));
       },
-      setWarState(id: string, value: TWarState): void {
-        requireWrite("wars");
-        patches.wars.set(id as WarId, value);
+      setWarState: (id, value): void => {
+        assertPermission(system.id, system.writes, "wars", "write");
+        assertExistingKey(workingState.wars, id, "war");
+        warUpdates.set(id, freezeEntity(value));
       },
-      setTreatyState(id: string, value: TTreatyState): void {
-        requireWrite("treaties");
-        patches.treaties.set(id as TreatyId, value);
+      setTreatyState: (id, value): void => {
+        assertPermission(system.id, system.writes, "treaties", "write");
+        assertExistingKey(workingState.treaties, id, "treaty");
+        treatyUpdates.set(id, freezeEntity(value));
       },
-      emitEvent(event: GameEvent): void {
-        requireWrite("events");
-
+      emitEvent: (event: GameEvent): void => {
+        assertPermission(system.id, system.writes, "events", "write");
         if (
-          event.campaignId !== state.campaign.campaignId ||
-          event.tick !== targetDay ||
+          event.tick !== nextTick ||
           event.sourceSystem !== system.id ||
-          event.rulesetVersion !== state.campaign.rulesetVersion
+          event.rulesetVersion !== workingState.campaign.rulesetVersion
         ) {
-          throw new Error(
-            "System event must match the current campaign, tick, source system and ruleset version."
+          throw new EventLedgerIntegrityError(
+            `System ${system.id} emitted an event with an invalid tick, source or ruleset version.`
           );
         }
-
-        eventLedger = appendEvent(eventLedger, event);
+        workingEventLedger = appendEvent(workingEventLedger, event);
       }
-    });
-
-    const context: SimulationSystemContext<
-      TCountryState,
-      TProvinceState,
-      TUnitState,
-      TWarState,
-      TTreatyState
-    > = Object.freeze({
-      tick: targetDay,
-      phase: system.phase,
-      random,
-      writer
-    });
-
-    const systemState = createStateView(
-      state,
-      eventLedger,
-      patches,
-      reads,
-      system.id
-    );
+    };
 
     try {
-      const outcome: unknown = system.run(systemState, context);
-
-      if (
-        outcome !== undefined &&
-        typeof outcome === "object" &&
-        outcome !== null &&
-        "then" in outcome &&
-        typeof (outcome as { then?: unknown }).then === "function"
-      ) {
-        throw new TypeError("Simulation systems must be synchronous.");
-      }
+      system.run(
+        workingState,
+        Object.freeze({
+          tick: nextTick,
+          phase: system.phase,
+          writer,
+          random
+        })
+      );
     } catch (error) {
-      throw new SimulationSystemError(system.id, error);
+      throw new SimulationSystemExecutionError(system.id, error);
     }
 
-    if (randomWasUsed) {
-      patches.rngStreams.set(streamKey, random.snapshot());
+    if (
+      countryUpdates.size ||
+      provinceUpdates.size ||
+      unitUpdates.size ||
+      warUpdates.size ||
+      treatyUpdates.size ||
+      randomUsed ||
+      workingEventLedger.nextSequence - 1 !== workingState.eventCursor
+    ) {
+      const changes: {
+        countries?: ReadonlyMap<CountryId, TCountryState>;
+        provinces?: ReadonlyMap<ProvinceId, TProvinceState>;
+        units?: ReadonlyMap<UnitId, TUnitState>;
+        wars?: ReadonlyMap<WarId, TWarState>;
+        treaties?: ReadonlyMap<TreatyId, TTreatyState>;
+        rngStreams?: ReadonlyMap<string, RngStreamState>;
+        eventCursor?: number;
+      } = {};
+
+      if (countryUpdates.size > 0) {
+        const updated = new Map(workingState.countries);
+        for (const [id, value] of countryUpdates) updated.set(id, value);
+        changes.countries = updated;
+      }
+
+      if (provinceUpdates.size > 0) {
+        const updated = new Map(workingState.provinces);
+        for (const [id, value] of provinceUpdates) updated.set(id, value);
+        changes.provinces = updated;
+      }
+
+      if (unitUpdates.size > 0) {
+        const updated = new Map(workingState.units);
+        for (const [id, value] of unitUpdates) updated.set(id, value);
+        changes.units = updated;
+      }
+
+      if (warUpdates.size > 0) {
+        const updated = new Map(workingState.wars);
+        for (const [id, value] of warUpdates) updated.set(id, value);
+        changes.wars = updated;
+      }
+
+      if (treatyUpdates.size > 0) {
+        const updated = new Map(workingState.treaties);
+        for (const [id, value] of treatyUpdates) updated.set(id, value);
+        changes.treaties = updated;
+      }
+
+      if (randomUsed) {
+        const updated = new Map(workingState.rngStreams);
+        updated.set(streamKey, random.snapshot());
+        changes.rngStreams = updated;
+      }
+
+      if (workingEventLedger.nextSequence - 1 !== workingState.eventCursor) {
+        changes.eventCursor = workingEventLedger.nextSequence - 1;
+      }
+
+      workingState = updateWorldState(workingState, changes);
     }
 
     executedSystemIds.push(system.id);
   }
 
-  const nextState: WorldState<
+  const finalState = Object.freeze({
+    ...workingState,
+    campaign: Object.freeze({
+      ...workingState.campaign,
+      day: nextTick,
+      revision: workingState.campaign.revision + 1
+    }),
+    eventCursor: workingEventLedger.nextSequence - 1
+  }) as WorldState<
     TCountryState,
     TProvinceState,
     TUnitState,
     TWarState,
     TTreatyState
-  > = Object.freeze({
-    campaign: Object.freeze({
-      ...state.campaign,
-      day: targetDay,
-      revision: state.campaign.revision + 1
-    }),
-    countries: commitMap(state.countries, patches.countries),
-    provinces: commitMap(state.provinces, patches.provinces),
-    units: commitMap(state.units, patches.units),
-    wars: commitMap(state.wars, patches.wars),
-    treaties: commitMap(state.treaties, patches.treaties),
-    rngStreams: commitMap(state.rngStreams, patches.rngStreams),
-    eventCursor: eventLedger.nextSequence - 1
-  });
+  >;
 
-  assertWorldStateInvariants(nextState, eventLedger);
+  assertWorldStateInvariants(finalState, workingEventLedger);
 
   return Object.freeze({
-    state: nextState,
-    eventLedger,
+    state: finalState,
+    eventLedger: workingEventLedger,
     executedSystemIds: Object.freeze(executedSystemIds)
   });
 }

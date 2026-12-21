@@ -71,8 +71,8 @@ describe("deterministic daily simulation tick", () => {
     const system = createSystem({
       id: "economy.daily",
       phase: "stockout-price-response",
-      reads: ["countries"],
-      writes: ["countries"],
+      reads: ["countries", "rngStreams"],
+      writes: ["countries", "rngStreams"],
       run: (state, context) => {
         const country = state.countries.get(countryId);
 
@@ -113,8 +113,8 @@ describe("deterministic daily simulation tick", () => {
     const producer = createSystem({
       id: "diplomacy.producer",
       phase: "diplomacy-triggers",
-      reads: ["countries"],
-      writes: ["countries", "events"],
+      reads: ["countries", "rngStreams"],
+      writes: ["countries", "rngStreams", "events"],
       run: (state, context) => {
         const country = state.countries.get(countryId);
 
