@@ -1,6 +1,6 @@
 # 2025 World Baseline, Data Provenance and Province Resolution
 
-**Status:** Architecture/GDD decision proposal v1.0  
+**Status:** Owner-approved v1.0 foundation; mandatory temporal-model amendment and open data gates  
 **Campaign epoch:** 2025-01-01  
 **Initial Actor Knowledge as-of:** 2025-01-01 00:00 UTC  
 **World Baseline epoch:** 2025-01-01 00:00 UTC  
@@ -62,6 +62,8 @@ This temporal model supersedes any earlier wording that used one global "informa
 Every imported fact/assessment stores `fieldId`, entity and optional actor IDs, value/units/data class, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, source/publisher/URL/record ID, `licenseId`, checksum, method, transformation version, uncertainty range, review status and lineage IDs. For public facts, `knownAt` cannot precede public availability unless an earlier actor-specific access path is evidenced. For classified/private evidence, `publishedAt` may be null.
 
 A source-backed value requires the exact input artifact, checksum, release and licence to be archived in the content manifest. Publication date does not decide whether a retrospective value describes the epoch; it decides when that information could become public.
+
+The `territory.*` keys in the proposed country roster are stable references into a separately validated `TerritorialEntityRegistry`; they are not geoBoundaries feature IDs and do not predetermine ownership, control, or recognition. Exact geometry-to-entity mapping is deferred until the political roster and licensed boundary source pass their approval gates.
 
 ## 2. Three non-interchangeable data categories
 
