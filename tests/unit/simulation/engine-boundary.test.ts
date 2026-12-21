@@ -206,11 +206,12 @@ describe("public headless campaign API", () => {
     const forbidden = /from\s+["'](?:react|react-dom|zustand|three|@react-three\/fiber|dexie|@supabase\/supabase-js)(?:\/[^"']*)?["']/;
 
     for (const [filePath, source] of Object.entries(sources)) {
-      expect(source, `forbidden dependency in ${filePath}`).not.toMatch(forbidden);
+      expect(source, \`forbidden dependency in \${filePath}\`).not.toMatch(forbidden);
       const browserApiAccess =
-        /\\b(?:window\\.(?:addEventListener|removeEventListener|requestAnimationFrame|location)|document\\.(?:getElementById|querySelector|createElement)|indexedDB\\.(?:open|deleteDatabase)|localStorage\\.(?:getItem|setItem|removeItem))\\b/;
-      expect(source, `browser/platform global in ${filePath}`).not.toMatch(
+        /\b(?:window\.(?:addEventListener|removeEventListener|requestAnimationFrame|location)|document\.(?:getElementById|querySelector|createElement)|indexedDB\.(?:open|deleteDatabase)|localStorage\.(?:getItem|setItem|removeItem))\b/;
+      expect(source, \`browser/platform global in \${filePath}\`).not.toMatch(
         browserApiAccess
       );
+    }
   });
 });

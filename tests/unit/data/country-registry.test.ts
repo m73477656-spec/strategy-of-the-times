@@ -53,7 +53,10 @@ describe("candidate 2025 country and territorial registry", () => {
 
     const registry = createCountryRegistry(
       candidateRoster,
-      [...territoryManifest.territories, specialTerritory]
+      {
+        ...territoryManifest,
+        territories: [...territoryManifest.territories, specialTerritory]
+      }
     );
 
     expect(registry.territoryById.has(specialTerritory.id)).toBe(true);
