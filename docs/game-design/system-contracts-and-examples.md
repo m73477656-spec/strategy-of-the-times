@@ -1,6 +1,6 @@
 # Cross-System Contracts, Examples and Edge-Case Rules
 
-**Status:** Design proposal v0.1  
+**Status:** Version 1.0 design baseline for owner approval  
 **Purpose:** Make subsystem boundaries and causal links explicit. This supplements the individual domain documents; it does not authorize implementation.
 
 ## 1. Common contract for every system
