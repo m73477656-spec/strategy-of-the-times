@@ -36,13 +36,16 @@ Occupation is not annexation. Owner changes only through treaty, annexation, dec
 
 ## 4. Military control algorithm
 
-For province p on day t:
-- ownPressure = 0.45*garrisonRatio + 0.20*supplyRatio + 0.20*localSecurity + 0.15*airSeaSupport.
-- enemyPressure is calculated identically for opposing force.
-- net = ownPressure - enemyPressure.
-- progress(t+1) = clamp(progress(t) + 0.08*net*(1 - resistance*0.5), 0, 1).
+Control progress is keyed by (provinceId, candidateControllerId), not one province-wide scalar:
+- garrisonCoverage = clamp(effectiveGarrison / requiredSecurity, 0, 1).
+- supplyCoverage = clamp(deliveredSupply / max(requiredSupply, epsilon), 0, 1).
+- presence = 1 only when a valid force is physically present and hostile combat presence is suppressed; otherwise 0.
+- candidatePressure = presence × (0.40*garrisonCoverage + 0.25*supplyCoverage + 0.20*localSecurity + 0.15*communicationsAndMobility).
+- oppositionPressure = clamp(defendingForcePower / max(candidateForcePower + defendingForcePower, epsilon), 0, 1).
+- dailyDelta = 0.08 × (candidatePressure - oppositionPressure) × (1 - 0.5*resistance).
+- progress[candidate,t+1] = clamp(progress[candidate,t] + dailyDelta, 0, 1).
 
-Controller changes only when progress ≥ 0.75, hostile combat presence is absent/suppressed and valid occupation authority exists. Below 0.35, status is contested; below 0.15, controller reverts through liberation transition. Thresholds are ruleset parameters.
+A candidate becomes controller only if progress ≥ 0.75, presence=1, no unresolved active battle prevents control, and occupation authority is valid. If no candidate meets the transition conditions, existing controller remains. Liberation/reversion is a separate validated transition, not an automatic consequence of progress crossing a threshold. Weights and rates are gameplay parameters in a versioned ruleset.
 
 Required security = base × (1 + populationMillions*0.15 + urbanization*0.25 + strategicTagWeight) × terrainSecurityModifier. Understrength garrisons can hold territory but increase resistance, sabotage and control decay.
 
