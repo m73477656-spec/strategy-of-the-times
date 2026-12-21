@@ -30,6 +30,7 @@
 - Duplicate idempotency keys cannot apply twice.
 - Stable ordering does not depend on object insertion order or locale.
 - Large state snapshots are not copied unnecessarily on every tick.
+- Normal player/AI APIs never expose raw WorldState or WorldBaseline truth.
 
 ---
 
@@ -65,23 +66,31 @@
 - [x] Add daily, weekly, monthly, quarterly and major-event cadence gates using the Gregorian baseline calendar.
 - [x] Add staged writes for country/province/unit/war/treaty state and append-only event ledger.
 - [x] Enforce declared RNG reads/writes and preserve independent, versioned streams in WorldState.
+- [x] Enforce declared state read sets through a deep read-only view; nested entities, arrays, maps and sets cannot be mutated outside the staged writer.
 - [x] Add O(1) campaign/ledger invariants at tick start and commit; leave high-cardinality conservation checks to changed-entity validators.
-- [ ] Verify tick commit/rollback with focused integration tests and all quality gates after scheduler contract alignment.
+- [x] Verify atomic tick and rollback with CI run #23 (`50908196296`) and subsequent integration gate #31 (`50909428250`): 43/43 tests, TypeScript strict, ESLint and production build passed.
 
 ## Task 5 — Public engine API and headless harness
 
-- [ ] Export `createCampaign`, `submitCommand`, `advanceDays`, `getSnapshot`, `hashWorldState`.
-- [ ] Run a 365-day headless scenario and reject stale revisions.
-- [ ] Assert engine import graph contains no UI or platform dependencies.
-- [ ] Verify deterministic replay and quality gates.
+- [x] Test-first public API contracts for 365-day headless execution, stale revisions, actor isolation, event visibility and dependency boundary. RED recorded in CI run #28 (`50908526332`): engine entrypoint intentionally absent; pre-existing suites passed.
+- [x] Export `createCampaign`, `submitCommand`, `advanceDays`, `getSnapshot` and `hashWorldState` from `src/simulation/index.ts`.
+- [x] Implement an opaque `CampaignSession` whose authoritative WorldState, command ledger and event ledger stay inside a WeakMap.
+- [x] Add cloned/frozen campaign initialization so external references cannot mutate engine-owned state.
+- [x] Implement actor-scoped `ActorKnowledgeReadModel` with `knownAtDay`, public-release/acquisition validation, confidence, source version, licence, checksum, transformation version, uncertainty and lineage.
+- [x] Preserve `unknown` as a status without substituting zero; future knowledge is excluded and expired assessments become `stale`.
+- [x] Filter snapshot events by public/actor/internal visibility; never expose raw WorldState/WorldBaseline in normal snapshots.
+- [x] Run a 365-day headless scenario and reject stale command revisions.
+- [x] Assert the simulation source graph contains no React, Zustand, Three.js, DOM, IndexedDB or Supabase dependencies.
+- [x] Verify GREEN in CI run #31 (`50909428250`): 43/43 tests, TypeScript strict, ESLint and production build passed.
 
 ## Completion gates
 
-- [ ] Every task has recorded RED → GREEN evidence.
-- [ ] Public interfaces match the consuming plans.
-- [ ] Deterministic replay and conservation invariants pass.
-- [ ] No unresolved high-severity review finding remains.
-- [ ] Performance is measured where this subsystem owns a budget.
+- [x] Tasks 1–5 have recorded RED → GREEN evidence.
+- [x] Public interfaces match the consuming architecture contracts.
+- [x] Deterministic daily replay and tick rollback tests pass.
+- [ ] High-cardinality domain conservation invariants remain to be implemented with the owning country/economy/military systems.
+- [ ] Performance is measured against a documented reference machine and representative province counts.
+- [ ] No unresolved high-severity review finding remains after full engine integration.
 - [ ] Final report lists exact commands, outputs, commits and known limitations.
 
 ## Mandatory World Baseline / Actor Knowledge contract
