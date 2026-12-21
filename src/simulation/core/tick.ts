@@ -14,7 +14,7 @@ import {
   isSystemDue,
   sortSimulationSystems,
   type SimulationRandom,
-  type SimulationResource,
+  type StateResource,
   type SimulationStateWriter,
   type SimulationSystem
 } from "./scheduler";
@@ -77,8 +77,8 @@ function freezeEntity<T>(value: T): T {
 
 function assertPermission(
   systemId: string,
-  declarations: readonly SimulationResource[],
-  resource: SimulationResource,
+  declarations: readonly StateResource[],
+  resource: StateResource,
   access: "read" | "write"
 ): void {
   if (!declarations.includes(resource)) {
@@ -103,7 +103,7 @@ function assertExistingKey<K, V>(
 function createReadonlyMapView<K, V>(
   source: ReadonlyMap<K, V>,
   systemId: string,
-  resource: SimulationResource
+  resource: StateResource
 ): ReadonlyMap<K, V> {
   let proxy: ReadonlyMap<K, V>;
 
@@ -155,7 +155,7 @@ function createSystemReadView<
     TTreatyState
   >,
   systemId: string,
-  reads: readonly SimulationResource[]
+  reads: readonly StateResource[]
 ): WorldState<
   TCountryState,
   TProvinceState,
@@ -163,7 +163,7 @@ function createSystemReadView<
   TWarState,
   TTreatyState
 > {
-  const resourceByProperty: Readonly<Record<string, SimulationResource>> = {
+  const resourceByProperty: Readonly<Record<string, StateResource>> = {
     campaign: "campaign",
     countries: "countries",
     provinces: "provinces",
