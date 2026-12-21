@@ -16,10 +16,10 @@ Depends on Plans 01–09. It is the final cross-system gate; performance tuning 
 
 ## Global Constraints
 
-- Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
+- World Baseline epoch and initial Actor Knowledge as-of are each 2025-01-01 00:00 UTC, but remain separate data models; later-published retrospective sources may refine baseline truth only.
 - Playable roster is exactly 196 only after explicit roster-manifest validation.
 - Data categories are verified, estimate and gameplay; never conflate them.
-- Every factual value has provenance, publication/reference dates, license, checksum and lineage.
+- Every factual value and actor assessment has provenance, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, confidence, licence, checksum, transformation and lineage.
 - Province resolution uses hybrid ADM2 plus approved selective subdivision; count remains a benchmark decision.
 - Engine imports no React, Zustand, Three.js, DOM, IndexedDB or Supabase.
 - All game state mutation uses validated commands and atomic deterministic ticks.
@@ -45,9 +45,9 @@ Depends on Plans 01–09. It is the final cross-system gate; performance tuning 
 Create `data/scenarios/campaign-2025/manifest.json`, `scripts/validate-campaign.ts`, and scenario validation tests.
 
 **Interfaces:**
-Bind exact start date, knowledge cutoff, roster, boundary release, ruleset, source manifest and license manifest.
+Bind World Baseline epoch, per-actor initial knowledge as-of, explicit country roster, boundary release candidate/approval status, ruleset, source manifest, actor-knowledge manifest and licence manifest.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/campaign/scenario-manifest.test.ts` covering: `exactly_196_playable_countries`, `no_post_cutoff_source_without_exception`, `all_factual_fields_have_provenance`, `all_territories_have_status_and_parentage`.
+- [ ] **Step 1: Write failing tests** in `tests/integration/campaign/scenario-manifest.test.ts` covering: `exactly_196_playable_countries`, `late_published_retrospective_source_enters_world_baseline_only`, `all_factual_fields_have_provenance`, `initial_actor_knowledge_has_knownAt_and_source_version`, `private_knowledge_is_actor_scoped`, `ai_read_model_cannot_access_world_baseline`, `all_territories_have_status_and_parentage`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -222,3 +222,14 @@ Expected: exit code 0; no unrelated files changed.
 - [ ] Performance is measured where this subsystem owns a budget.
 - [ ] The implementation report lists exact commands, outputs, commits and known limitations.
 
+
+
+## Mandatory contract — World Baseline and Actor Knowledge
+
+This plan inherits the approved temporal data amendment. The World Baseline is the actual state at 2025-01-01 00:00 UTC; Actor Knowledge is a separate, actor-scoped model of what each government/player could access by that instant. They must never be treated as one dataset or one publication cutoff.
+
+Every fact carries, where applicable, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, data class, source, licence, transformation method/version, uncertainty and lineage. Later-published retrospective evidence may refine World Baseline if it genuinely describes the epoch and passes provenance/licence review. It cannot seed initial Actor Knowledge unless the acquiring actor's earlier access is documented.
+
+Any AI or decision-planning interface in this plan receives only `ActorKnowledgeReadModel(actorId, asOfTick)`; it must not expose unfiltered WorldBaseline/WorldState truth or another actor's private knowledge. Unknown information stays unknown, not zero. Tests must cover retrospective baseline evidence without initial knowledge leakage, actor-to-actor access isolation, and deterministic persistence/replay of actor knowledge.
+
+References: [World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md), [country roster proposal](../../game-design/country-roster-196.md), [geodata licence audit](../../game-design/geodata-source-license-audit.md), [province-scale benchmark methodology](../../quality/province-scale-benchmark-methodology.md).
