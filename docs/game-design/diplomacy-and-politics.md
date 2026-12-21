@@ -50,9 +50,7 @@ Leverage = dependence × (1-substitutability) × exposure × enforcement. It inf
 
 ## 8. Negotiation utility
 
-U = expectedEconomicGain + securityGain + legitimacyGain + allianceValue - sovereigntyCost - domesticOpposition - enforcementRisk - escalationRisk.
-
-Acceptance probability = 1/(1+exp(-U/scale)); actual choice uses deterministic PRNG and records utility breakdown. UI shows estimated acceptance band and uncertainty, not guarantee.
+Each negotiation term is normalized to a documented dimensionless [0,1] scale before aggregation. `U = Σ(weighted normalized gains) - Σ(weighted normalized costs)`, then clamp U to [-1,1]. `acceptanceProbability = 1/(1+exp(-U/temperature))`, where temperature is a positive dimensionless ruleset parameter. Actual choice uses deterministic PRNG and records the utility breakdown. UI shows estimated acceptance band and uncertainty, not guarantee.
 
 ## 9. Domestic politics
 
