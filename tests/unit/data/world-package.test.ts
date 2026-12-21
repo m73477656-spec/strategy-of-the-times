@@ -11,7 +11,7 @@ import {
   type WorldPackageManifest
 } from "../../../src/data/world-package/validate-package";
 
-const candidateManifest = candidateManifest as unknown as WorldPackageManifest;
+const candidateManifest = worldPackageManifest as unknown as WorldPackageManifest;
 
 describe("reproducible 2025 world package", () => {
   it("validates the candidate package references without claiming production readiness", () => {
