@@ -89,3 +89,12 @@ Initial armed forces, unit structure and equipment inventory are stored as dated
 - operational/serviceable estimate;
 - order/delivery pipeline.
 Do not collapse these into one number. For each equipment record store source date, model/variant, country/operator, count range, status, confidence and evidence. Classified or unavailable data is unknown, not zero. Combat statistics remain gameplay-normalized and must not be described as exact real-world performance.
+
+
+## Equipment intelligence and actor visibility
+
+Actual military personnel, equipment inventories, depot stocks, readiness, repair state, production throughput and reserve strength remain authoritative WorldState values. An opponent AI receives only its own ActorKnowledge reports and estimates about these values. Public budget/procurement disclosures, imagery, combat contact, signals reporting and intelligence collection have distinct precision, delay and reliability.
+
+Reported equipment counts, readiness, operational availability and delivery schedules store observationPeriod, validAt, publishedAt, knownAt per actor, sourceVersion, confidence, range and acquisition lineage. Classified state or unpublished estimates must not enter all countries' knowledge by default. A later historical audit may reveal an actual 2025 inventory for World Baseline without exposing it to initial AI perception.
+
+Acceptance: hidden personnel/equipment stocks are not leaked; estimates cannot mutate the actual stockpile ledger; unknown inventory is not zero; captured/observed equipment enters the acquiring actor's knowledge only according to explicit event and access rules.
