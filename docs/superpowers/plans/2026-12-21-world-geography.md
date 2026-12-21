@@ -43,7 +43,7 @@ Create `src/data/manifests/campaign-2025.json`, `src/data/manifests/country-rost
 **Interfaces:**
 Define `PlayableCountryDefinition`, `TerritorialEntityDefinition`, `RecognitionRecord`; roster entries have stable internal IDs, ISO cross-references, status evidence and source lineage.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/data/country-registry.test.ts` for: `roster_count_is_exactly_196`;  `iso_code_is_not_primary_key`;  `territory_without_playable_state_is_valid`;  `recognition_is_directional`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/data/country-registry.test.ts` covering: `roster_count_is_exactly_196`, `iso_code_is_not_primary_key`, `territory_without_playable_state_is_valid`, `recognition_is_directional`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `data/sources/manifest.json`, `src/data/provenance/source-record.ts`, `sc
 **Interfaces:**
 Define source release, valid/reference dates, publishedAt, license, checksum, publisher, retrieval time and transformation version; reject post-cutoff sources by default.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/data/provenance.test.ts` for: `rejects_published_after_2025_cutoff`;  `rejects_missing_license_or_checksum`;  `separates_verified_estimate_gameplay`;  `retains_source_lineage`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/data/provenance.test.ts` covering: `rejects_published_after_2025_cutoff`, `rejects_missing_license_or_checksum`, `separates_verified_estimate_gameplay`, `retains_source_lineage`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `scripts/ingest-boundaries.ts`, `src/map/geometry/validate-geometry.ts`, 
 **Interfaces:**
 Import only the approved archived geoBoundaries release and approved national corrections; normalize WGS84 and preserve source IDs/checksums.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/map/geometry/geometry-validation.test.ts` for: `detects_self_intersection`;  `handles_dateline_and_polar_rings`;  `preserves_holes_and_multipolygons`;  `rejects_duplicate_or_orphan_ids`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/map/geometry/geometry-validation.test.ts` covering: `detects_self_intersection`, `handles_dateline_and_polar_rings`, `preserves_holes_and_multipolygons`, `rejects_duplicate_or_orphan_ids`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/simulation/domain/province-definition.ts`, `scripts/subdivide-game-p
 **Interfaces:**
 Export stable `ProvinceId`, parent source lineage and deterministic split recipe; each child partition is non-overlapping and reproducible.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/data/province-subdivision.test.ts` for: `child_area_reconciles_to_parent`;  `population_allocation_reconciles_within_tolerance`;  `same_recipe_same_child_ids`;  `strategic_site_does_not_force_split`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/data/province-subdivision.test.ts` covering: `child_area_reconciles_to_parent`, `population_allocation_reconciles_within_tolerance`, `same_recipe_same_child_ids`, `strategic_site_does_not_force_split`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `src/map/topology/build-adjacency.ts`, `src/simulation/domain/transport-g
 **Interfaces:**
 Build typed edges for land, river crossing, bridge, road, rail, sea, strait, air and tunnel; store capacity, legal access, distance and time factors.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/map/topology/adjacency.test.ts` for: `shared_border_creates_land_edge`;  `corner_touch_does_not_create_land_edge`;  `sea_lane_requires_access_and_capacity`;  `enclave_has_valid_transport_path_or_isolated_status`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/map/topology/adjacency.test.ts` covering: `shared_border_creates_land_edge`, `corner_touch_does_not_create_land_edge`, `sea_lane_requires_access_and_capacity`, `enclave_has_valid_transport_path_or_isolated_status`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -188,7 +188,7 @@ Create `scripts/build-world-data.ts`, `scripts/audit-world-data.ts`, `data/build
 **Interfaces:**
 Produce canonical geometry, LODs, spatial index, adjacency and ID crosswalks; output feature counts, vertex counts, missing data and license findings.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/data/world-data-build.test.ts` for: `build_is_reproducible`;  `no_factual_field_without_provenance`;  `country_province_totals_reconcile`;  `audit_reports_unresolved_disputes`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/data/world-data-build.test.ts` covering: `build_is_reproducible`, `no_factual_field_without_provenance`, `country_province_totals_reconcile`, `audit_reports_unresolved_disputes`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
