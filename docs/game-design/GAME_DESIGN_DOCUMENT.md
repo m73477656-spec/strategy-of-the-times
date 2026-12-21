@@ -100,7 +100,7 @@ Recommended hybrid:
 - Selective subdivision of oversized urban, industrial, river, mountain-pass, port, strait, canal and transport-corridor areas when a reproducible partition improves gameplay.
 - Strategic locations remain point/node objects unless splitting a province materially improves maneuver/control play.
 
-Current geoBoundaries development metadata provides a scale reference of about 49,191 ADM2 units; the final campaign must count a numbered release available before the campaign cutoff. Provisional benchmark envelope is 50k–75k gameplay provinces, not a fixed content promise. Benchmark 20k/50k/75k/100k.
+The archived candidate is geoBoundaries gb70 (7.0), released 2024-12-01; its actual ADM2 count and per-file licence/coverage have not yet been recalculated from downloaded artifacts. Current/development API counts are not a substitute for gb70 counts. Provisional benchmark envelope is 50k–75k gameplay provinces, not a fixed content promise. Benchmark 20k/50k/75k/100k.
 
 Three map LODs: world overview (country/region), operational (province and front), tactical/strategic-detail (province subregions, routes and locations). Globe and flat map share province IDs and canonical geometry. Flat map uses a dedicated world projection. Both support owner, controller, claims, terrain, population, economy, resources, infrastructure, logistics, supply, fronts, air/naval reach and diplomatic overlays.
 
@@ -243,7 +243,6 @@ Supabase is optional and deferred. If later enabled, it provides identity and cl
 - [Manpower, Recruitment, Equipment and Arms Industry](personnel-and-equipment.md)
 - [Diplomacy, Treaties, Sanctions and Domestic Politics](diplomacy-and-politics.md)
 - [Country AI and Simulation Mathematics](ai-and-mathematical-models.md)
-- [Mathematical Models and Parameter Registry](mathematical-models-and-parameter-registry.md)
 - [Mathematical Models and Parameter Registry](mathematical-models-and-parameter-registry.md)
 - [Cross-System Contracts and Examples](system-contracts-and-examples.md)
 - [Quality Strategy and Roadmap](../quality/test-strategy-and-roadmap.md)
