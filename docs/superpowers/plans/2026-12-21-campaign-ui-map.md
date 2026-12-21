@@ -43,18 +43,18 @@ Create `src/app/App.tsx`, `src/app/providers.tsx`, `src/client/game-session.ts`,
 **Interfaces:**
 Export typed session hooks for campaign status, command submission and immutable snapshot subscription; Zustand stores UI/session view state only.
 
-- [ ] **Step 1: Write failing tests** in ``loading_error_and_ready_states_render`` for: `loading_error_and_ready_states_render`;  `stale_snapshot_is_ignored`;  `rejected_command_is_visible`;  `engine_state_is_not_mutated_by_ui_store`..
+- [ ] **Step 1: Write failing tests** in `tests/ui/app-shell.test.tsx` for: `loading_error_and_ready_states_render`;  `stale_snapshot_is_ignored`;  `rejected_command_is_visible`;  `engine_state_is_not_mutated_by_ui_store`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/ui/app-shell.test.tsx``  
+Run: `npx vitest run tests/ui/app-shell.test.tsx`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/ui/app-shell.test.tsx``  
+Run: `npx vitest run tests/ui/app-shell.test.tsx`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -72,18 +72,18 @@ Create `src/features/world-map/GlobeCanvas.tsx`, `src/map/render/globe-scene.tsx
 **Interfaces:**
 R3F scene consumes canonical geometry and read-only map snapshot; LOD depends on camera distance and selected region.
 
-- [ ] **Step 1: Write failing tests** in ``selected_province_remains_stable_across_lod`` for: `selected_province_remains_stable_across_lod`;  `geometry_is_shared_not_rebuilt_per_frame`;  `webgl_context_recovery_preserves_selection_and_session`..
+- [ ] **Step 1: Write failing tests** in `tests/ui/world-map/globe.test.tsx` for: `selected_province_remains_stable_across_lod`;  `geometry_is_shared_not_rebuilt_per_frame`;  `webgl_context_recovery_preserves_selection_and_session`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/ui/world-map/globe.test.tsx``  
+Run: `npx vitest run tests/ui/world-map/globe.test.tsx`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/ui/world-map/globe.test.tsx``  
+Run: `npx vitest run tests/ui/world-map/globe.test.tsx`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -101,18 +101,18 @@ Create `src/features/world-map/FlatMap.tsx`, `src/map/projection/flat-projection
 **Interfaces:**
 Flat map uses the same canonical province IDs/geometry and a separate projection adapter; globe and flat map share selection state.
 
-- [ ] **Step 1: Write failing tests** in ``same_province_selected_in_both_views`` for: `same_province_selected_in_both_views`;  `dateline_geometry_projects_without_world_spanning_sliver`;  `projection_does_not_change_province_identity`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/map/projection/flat-projection.test.ts` for: `same_province_selected_in_both_views`;  `dateline_geometry_projects_without_world_spanning_sliver`;  `projection_does_not_change_province_identity`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/unit/map/projection tests/ui/world-map/flat-map.test.tsx``  
+Run: `npx vitest run tests/unit/map/projection tests/ui/world-map/flat-map.test.tsx`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/unit/map/projection tests/ui/world-map/flat-map.test.tsx``  
+Run: `npx vitest run tests/unit/map/projection tests/ui/world-map/flat-map.test.tsx`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -130,18 +130,18 @@ Create `src/map/picking/spatial-index.ts`, `src/features/world-map/layers/`, and
 **Interfaces:**
 Picking uses spatial index or ID buffer and returns stable ProvinceId; overlays read owner/controller/claims/terrain/population/economy/supply/front snapshots.
 
-- [ ] **Step 1: Write failing tests** in ``ocean_click_returns_no_province`` for: `ocean_click_returns_no_province`;  `holes_do_not_pick_polygon`;  `owner_and_controller_layers_differ_during_occupation`;  `layer_data_matches_snapshot_revision`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/map/picking/spatial-index.test.ts` for: `ocean_click_returns_no_province`;  `holes_do_not_pick_polygon`;  `owner_and_controller_layers_differ_during_occupation`;  `layer_data_matches_snapshot_revision`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/unit/map/picking tests/ui/world-map/layers.test.tsx``  
+Run: `npx vitest run tests/unit/map/picking tests/ui/world-map/layers.test.tsx`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/unit/map/picking tests/ui/world-map/layers.test.tsx``  
+Run: `npx vitest run tests/unit/map/picking tests/ui/world-map/layers.test.tsx`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -159,18 +159,18 @@ Create `src/features/country-overview/`, `src/features/province-inspector/`, `sr
 **Interfaces:**
 Inspector fields include units, reference period, provenance class and modifiers; command panels explain disabled conditions and await worker results.
 
-- [ ] **Step 1: Write failing tests** in ``province_inspector_shows_owner_controller_admin`` for: `province_inspector_shows_owner_controller_admin`;  `unknown_value_not_displayed_as_zero`;  `disabled_command_has_reason`;  `command_success_only_after_engine_acceptance`..
+- [ ] **Step 1: Write failing tests** in `tests/ui/province-inspector.test.tsx` for: `province_inspector_shows_owner_controller_admin`;  `unknown_value_not_displayed_as_zero`;  `disabled_command_has_reason`;  `command_success_only_after_engine_acceptance`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/ui && npm run typecheck``  
+Run: `npx vitest run tests/ui && npm run typecheck`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/ui && npm run typecheck``  
+Run: `npx vitest run tests/ui && npm run typecheck`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -188,18 +188,18 @@ Create Playwright specs in `tests/browser/campaign-map.spec.ts` and screenshot f
 **Interfaces:**
 Test full campaign route at desktop/mobile sizes, keyboard selection, resize, WebGL context loss, reduced motion and overlays.
 
-- [ ] **Step 1: Write failing tests** in ``select_country_then_province`` for: `select_country_then_province`;  `switch_globe_and_flat_map_preserves_selection`;  `keyboard_focus_visible`;  `reduced_motion_disables_camera_spin`;  `context_loss_does_not_reset_game`..
+- [ ] **Step 1: Write failing tests** in `tests/browser/campaign-map.spec.ts` for: `select_country_then_province`;  `switch_globe_and_flat_map_preserves_selection`;  `keyboard_focus_visible`;  `reduced_motion_disables_camera_spin`;  `context_loss_does_not_reset_game`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx playwright test tests/browser/campaign-map.spec.ts``  
+Run: `npx playwright test tests/browser/campaign-map.spec.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx playwright test tests/browser/campaign-map.spec.ts``  
+Run: `npx playwright test tests/browser/campaign-map.spec.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
