@@ -1,5 +1,5 @@
-import { AppShell } from "./app/components/AppShell";
+import GameApp from "./game/GameApp";
 
 export default function App() {
-  return <AppShell />;
+  return <GameApp />;
 }
