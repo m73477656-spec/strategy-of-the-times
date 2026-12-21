@@ -25,6 +25,14 @@ A system without a documented input/output contract is not ready to be implement
 
 ## 2. Canonical domain entities
 
+### WorldBaselineFact
+
+Actual campaign truth at a given `validAt`, independent from what any specific government knows. Required fields include fact/entity IDs, value/unit/data class, `validAt`, `observationPeriod`, `publishedAt`, `sourceVersion`, confidence, provenance, licence, transformation version and lineage. Later-published retrospective evidence may refine this record only when it describes the baseline period and passes source review.
+
+### ActorKnowledgeEntry
+
+An actor-scoped assertion or assessment about a world fact: `actorId`, `factId` or assessment ID, content/value/range, knowledge status (known/estimated/unknown/disputed/stale), `knownAt`, confidence, source version, acquisition channel/event, expiry/reassessment policy and lineage. Different actors can hold different or conflicting views of the same `WorldBaselineFact`. A global actor-independent `knownAt` is invalid.
+
 ### CountryState
 Identity/government: countryId, governmentId, regimeType, legitimacy, stability, rulingCoalition, laws, policy settings, diplomatic posture.
 
@@ -71,9 +79,14 @@ For every commodity/equipment type: opening, produced, imported, received, consu
 | Combat | unit state, terrain, weather, supply, doctrine | losses, organization, retreat, control pressure | population, budget, occupation, war support |
 | Occupation | controller, garrison, policy, population | resistance, compliance, administration, damage | output, tax, diplomacy, control |
 | Politics | economy, war, rights, services, groups | legitimacy, stability, policy changes | AI, recruitment, diplomacy |
-| AI | strategic read models | validated commands and proposals | all systems, on later effective ticks |
+| AI | actor-scoped ActorKnowledgeReadModel only | validated commands and proposals | all systems, on later effective ticks |
+| Intel / reconnaissance | sensors, reports, access, public releases, source reliability | ActorKnowledgeEntry updates with acquisition events | actor-scoped AI/player read models |
 
 The dependency graph is part of the ruleset. A cycle requiring two systems' same-day outputs must use prior-day values or split phases into explicit stages.
+
+### Information access contract
+
+Actual outcomes resolve against authoritative `WorldBaseline` plus mutable `WorldState`; strategic planning and player decision support use only `ActorKnowledgeReadModel(actorId, asOfTick)`. The model is constructed from eligible actor knowledge entries and public facts whose release date is not later than the actor's current time. Private/intelligence data require an acquisition event and actor access rights. AI cannot access raw true enemy inventories, force readiness, hidden deployments, exact economic vulnerabilities or undisclosed diplomatic intentions. Unknown information stays unknown, not zero. A 2026 report describing 2024 conditions can be included in World Baseline but cannot be exposed in an actor's 2025 start read model without evidence of earlier acquisition.
 
 ## 4. Example A — Mobilization to industrial output
 
@@ -149,4 +162,6 @@ Every coefficient has stable parameter ID, value/unit, valid range, owning syste
 - Occupation affects output, tax, resistance and diplomatic response.
 - Sanctions alter trade delivery/prices and impose costs on sanctioning actors.
 - AI uses validated commands and cannot bypass invariants.
+- AI receives only its own actor-scoped knowledge view; hidden World Baseline facts and other actors' private reports are not leaked.
+- Retrospective late-published facts may improve World Baseline without altering initial actor knowledge.
 - Save/reload preserves reservations, pending transitions, RNG streams and event causality.
