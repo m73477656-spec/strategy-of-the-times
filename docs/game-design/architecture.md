@@ -61,7 +61,7 @@ scripts/
 
 ## 4. Core contracts
 
-WorldState contains campaign metadata (day, ruleset, data version, seed), countries, provinces, units, wars, treaties, markets, event cursor and RNG state. Static definitions (geometry, equipment base stats, country metadata) are loaded separately from mutable state and referenced by immutable content IDs.
+WorldState contains authoritative campaign metadata (day, ruleset, data version, seed), actual country/province/unit/war/treaty/market state, event cursor and RNG state. WorldBaseline is the immutable, versioned factual initial-world package. ActorKnowledge is a separate actor-scoped information store with acquisition history, confidence, estimates, unknowns and expiry. Static definitions are loaded separately and referenced by immutable content IDs. AI and ordinary player decision-support interfaces never receive the unfiltered WorldBaseline or WorldState.
 
 Commands are discriminated unions: SetPolicy, SetTaxRate, SetBudgetAllocation, QueueConstruction, SetProductionLine, SetConscriptionLaw, Mobilize, RecruitUnit, AssignEquipment, MoveUnit, SetFrontOrder, ProposeTreaty, AcceptTreaty, DeclareWar, ImposeSanction, SetTradeContract and GrantTransitAccess. Each returns Accepted with effective tick or Rejected with stable reason code.
 
@@ -126,7 +126,7 @@ A failed worker restarts from last committed snapshot and RNG state. Failed tick
 
 ## 13. Scale architecture and subsystem cadence — v1.0
 
-The authoritative campaign epoch and information cutoff are both 2025-01-01. The frozen campaign package is loaded from versioned manifests; no runtime network request may alter campaign facts.
+The World Baseline epoch is 2025-01-01 00:00 UTC. Initial Actor Knowledge is separately evaluated as-of 2025-01-01 00:00 UTC for each actor. Retrospective sources published later may refine WorldBaseline if they describe the epoch and pass provenance/licence review, but cannot seed initial ActorKnowledge without an evidenced actor-specific acquisition path. Both datasets are frozen in versioned manifests; runtime network requests cannot mutate baseline truth.
 
 The 196-state roster is a curated scenario registry, separate from map features, territorial entities and recognition records. Province count is not fixed until the archived boundary release and benchmark are audited. Current design benchmark scenarios are 20k, 50k, 75k and 100k provinces.
 
@@ -152,9 +152,9 @@ The existing 100 ms median / 250 ms p95 daily-tick and 50 ms aggregate AI target
 
 ## 15. Static data, provenance and licensing boundary — v1.0
 
-Every campaign content package includes manifest version, source release, retrieval timestamp, checksum, license/attribution, geographic coverage, transformation version and provenance category. The initial knowledge cutoff is 2025-01-01. Data published after the cutoff cannot seed the start-state knowledge model.
+Every campaign content package includes manifest version, exact source version/release, retrieval timestamp, checksum, licence/attribution, geographic coverage, transformation version, observation period, validAt, publishedAt, confidence, data class and provenance lineage. Actor knowledge records additionally store actorId, knownAt, acquisition source/event, expiry and assessment confidence. No global publishedAt cutoff governs WorldBaseline ingestion: later-published historical observations may describe the 2025 epoch. Such records are excluded from initial ActorKnowledge unless the actor's access by 2025-01-01 is documented.
 
-The engine receives normalized immutable definitions and mutable scenario state; it does not fetch external datasets. A missing optional field is explicit unknown, not zero. Every estimate includes a range/method. Every gameplay coefficient is stored in a versioned ruleset.
+The engine receives normalized immutable WorldBaseline definitions, mutable WorldState and separate ActorKnowledge stores; it does not fetch external datasets. AI planner interfaces accept only actor-scoped read models, never raw authoritative truth. A missing optional field is explicit unknown, not zero. Every estimate includes a range/method. Every gameplay coefficient is stored in a versioned ruleset.
 
 ## 16. Supabase boundary — v1.0
 
