@@ -123,3 +123,39 @@ A failed worker restarts from last committed snapshot and RNG state. Failed tick
 - WebGL context recovery does not change simulation state.
 - Save/load round-trip preserves state hash and pending command semantics.
 - Every system write is covered by invariants and integration tests.
+
+## 13. Scale architecture and subsystem cadence — v1.0
+
+The authoritative campaign epoch and information cutoff are both 2025-01-01. The frozen campaign package is loaded from versioned manifests; no runtime network request may alter campaign facts.
+
+The 196-state roster is a curated scenario registry, separate from map features, territorial entities and recognition records. Province count is not fixed until the archived boundary release and benchmark are audited. Current design benchmark scenarios are 20k, 50k, 75k and 100k provinces.
+
+Use a structure-of-arrays layout for frequently updated numeric province fields (owner/controller indexes, control progress, population aggregates, infrastructure, unrest, local stock/production). Keep stable string IDs and rich metadata in immutable definition tables. Do not copy all province objects every tick. Use staged writes/deltas and a commit barrier; state rollback must include event cursor and RNG streams.
+
+The campaign clock is daily, but system cadence is not uniformly daily:
+- Daily: commands, diplomacy triggers, unit movement, active-front combat, active occupation/security, critical logistics, stockout/price response, event expiry.
+- Weekly: non-active logistics recalculation, operational AI planning, selected market and labor reconciliation.
+- Monthly: full fiscal close, sector accounts, wages, price-index reconciliation, recruitment law review, demographic cohort aging/migration settlement.
+- Quarterly: slow demographic/health/education and infrastructure productivity recalibration.
+- Every 30 days or on major event: strategic AI planning.
+Every subsystem declares its cadence and the exact event that forces an early update. A cadence change is a ruleset change.
+
+The engine must maintain incremental country/region aggregates and invalidate only affected dependencies. A daily tick must not allocate or traverse full render geometry. Geometry, adjacency, transport topology and source metadata are immutable campaign content.
+
+## 14. Benchmark protocol and performance gates — v1.0
+
+Reference hardware must be specified before accepting numerical targets: CPU model/core count, RAM, GPU, browser/version, viewport and power mode. Benchmark peace, economic shock, mobilization, one active front, multiple active fronts and mass mobilization scenarios at 20k/50k/75k/100k provinces.
+
+Record p50/p95/p99 tick time, per-system CPU, AI CPU, allocations, heap high-water mark, garbage-collection pauses, snapshot bytes, worker message transfer, path cache hit rate, province hit-test latency, draw calls, GPU frame time and 30-minute memory drift.
+
+The existing 100 ms median / 250 ms p95 daily-tick and 50 ms aggregate AI targets remain aspirational. They become acceptance limits only after a reference machine and a representative scenario are fixed. If a target is missed, optimize algorithm/cadence/caching first; do not silently skip systems or lower simulation fidelity.
+
+## 15. Static data, provenance and licensing boundary — v1.0
+
+Every campaign content package includes manifest version, source release, retrieval timestamp, checksum, license/attribution, geographic coverage, transformation version and provenance category. The initial knowledge cutoff is 2025-01-01. Data published after the cutoff cannot seed the start-state knowledge model.
+
+The engine receives normalized immutable definitions and mutable scenario state; it does not fetch external datasets. A missing optional field is explicit unknown, not zero. Every estimate includes a range/method. Every gameplay coefficient is stored in a versioned ruleset.
+
+## 16. Supabase boundary — v1.0
+
+Supabase is not required for the single-player engine or local save system. No Supabase project, schema or migration is created as part of this design phase. If cloud identity/backup is approved later, Supabase stores account metadata and save blobs only; local IndexedDB and deterministic engine remain authoritative. Never send daily province state updates through Realtime/Postgres Changes.
