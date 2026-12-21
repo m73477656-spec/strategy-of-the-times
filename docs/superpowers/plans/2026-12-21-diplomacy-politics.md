@@ -16,10 +16,10 @@ Depends on Plans 01–03 and Plan 05: it consumes state identity, economic/trade
 
 ## Global Constraints
 
-- Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
+- World Baseline epoch and initial Actor Knowledge as-of are each 2025-01-01 00:00 UTC, but remain separate data models; later-published retrospective sources may refine baseline truth only.
 - Playable roster is exactly 196 only after explicit roster-manifest validation.
 - Data categories are verified, estimate and gameplay; never conflate them.
-- Every factual value has provenance, publication/reference dates, license, checksum and lineage.
+- Every factual value and actor assessment has provenance, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, confidence, licence, checksum, transformation and lineage.
 - Province resolution uses hybrid ADM2 plus approved selective subdivision; count remains a benchmark decision.
 - Engine imports no React, Zustand, Three.js, DOM, IndexedDB or Supabase.
 - All game state mutation uses validated commands and atomic deterministic ticks.
@@ -193,3 +193,14 @@ Expected: exit code 0; no unrelated files changed.
 - [ ] Performance is measured where this subsystem owns a budget.
 - [ ] The implementation report lists exact commands, outputs, commits and known limitations.
 
+
+
+## Mandatory contract — World Baseline and Actor Knowledge
+
+This plan inherits the approved temporal data amendment. The World Baseline is the actual state at 2025-01-01 00:00 UTC; Actor Knowledge is a separate, actor-scoped model of what each government/player could access by that instant. They must never be treated as one dataset or one publication cutoff.
+
+Every fact carries, where applicable, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, data class, source, licence, transformation method/version, uncertainty and lineage. Later-published retrospective evidence may refine World Baseline if it genuinely describes the epoch and passes provenance/licence review. It cannot seed initial Actor Knowledge unless the acquiring actor's earlier access is documented.
+
+Any AI or decision-planning interface in this plan receives only `ActorKnowledgeReadModel(actorId, asOfTick)`; it must not expose unfiltered WorldBaseline/WorldState truth or another actor's private knowledge. Unknown information stays unknown, not zero. Tests must cover retrospective baseline evidence without initial knowledge leakage, actor-to-actor access isolation, and deterministic persistence/replay of actor knowledge.
+
+References: [World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md), [country roster proposal](../../game-design/country-roster-196.md), [geodata licence audit](../../game-design/geodata-source-license-audit.md), [province-scale benchmark methodology](../../quality/province-scale-benchmark-methodology.md).
