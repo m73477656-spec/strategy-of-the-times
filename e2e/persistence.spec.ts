@@ -7,37 +7,6 @@ const compatibility = {
   contentVersion: "content-2025-v1"
 };
 
-function createEnvelope(revision: number) {
-  return {
-    format: "strategy-of-the-times-save",
-    schemaVersion: 1,
-    campaignId: "campaign-indexeddb",
-    savedAt: "2025-01-03T00:00:00.000Z",
-    ...compatibility,
-    day: revision,
-    revision,
-    stateHash: `state-hash-${revision}`,
-    payload: {
-      worldState: {
-        treasuryMinorUnits: 9_007_199_254_741_009n,
-        seed: -2025n,
-        rngWords: [1n, 2n, 3n, 4n]
-      },
-      events: [],
-      commandHistory: [],
-      actorKnowledge: []
-    }
-  };
-}
-
-async function openDatabase(name: string) {
-  return await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(name, 1);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
 test("IndexedDB repository round-trips BigInt save data", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async ({ dbName, expected }) => {
@@ -160,7 +129,11 @@ test("repository enforces optimistic revisions and does not overwrite corrupt re
       corruptSaveProtected = (error as Error).name === "SaveFormatError";
     }
 
-    const verificationDb = await openDatabase(dbName);
+    const verificationDb = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(dbName, 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
     const rawEnvelope = await new Promise<string>((resolve, reject) => {
       const request = verificationDb
         .transaction("campaignSaves", "readonly")
