@@ -3,33 +3,37 @@ import { describe, expect, it } from "vitest";
 
 import App from "./App";
 
-describe("application shell", () => {
-  it("shows that the campaign has not started before a scenario is loaded", () => {
+describe("playable campaign interface", () => {
+  it("starts a campaign and shows the political map workspace", () => {
     render(<App />);
 
-    expect(
-      screen.getByRole("heading", { name: "Strategy of the Times" })
-    ).toBeDefined();
-    expect(screen.getByText("Симуляция не запущена")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Карта мира" })).toBeDefined();
+    expect(screen.getByRole("button", { name: /Следующий месяц/ })).toBeDefined();
+    expect(screen.getByText("ВАШЕ ГОСУДАРСТВО")).toBeDefined();
   });
 
-  it("navigates to the development status view", () => {
+  it("navigates to economy and diplomacy command panels", () => {
     render(<App />);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Состояние разработки" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Экономика/ }));
+    expect(screen.getByRole("heading", { name: "Экономика" })).toBeDefined();
+    expect(screen.getByText("Налоговая ставка")).toBeDefined();
 
-    expect(
-      screen.getByRole("heading", { name: "Состояние разработки" })
-    ).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Дипломатия/ }));
+    expect(screen.getByRole("heading", { name: "Дипломатия" })).toBeDefined();
   });
 
-  it("does not present unverified world data as loaded", () => {
+  it("can advance a month even when Web Workers are unavailable", () => {
     render(<App />);
 
-    expect(
-      screen.getByText("Геоданные не подключены: пакет источников ещё проходит проверку.")
-    ).toBeDefined();
+    expect(screen.getByText("REV. 00000")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Следующий месяц/ }));
+    expect(screen.getByText("REV. 00001")).toBeDefined();
+  });
+
+  it("opens the local save list", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Загрузить" }));
+    expect(screen.getByRole("dialog", { name: "Сохранения" })).toBeDefined();
   });
 });
