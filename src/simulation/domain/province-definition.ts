@@ -1,5 +1,4 @@
 import {
-  toCountryId,
   toProvinceId,
   type CountryId,
   type ProvinceId
@@ -107,6 +106,81 @@ export interface PopulationWeight {
 export interface PopulationAllocation {
   readonly childKey: string;
   readonly population: number;
+}
+
+export interface BigIntAllocation {
+  readonly childKey: string;
+  readonly value: bigint;
+}
+
+export function allocateBigIntByLargestRemainder(
+  total: bigint,
+  weights: readonly PopulationWeight[]
+): readonly BigIntAllocation[] {
+  if (typeof total !== "bigint" || total < 0n) {
+    throw new RangeError("BigInt allocation total must be a non-negative bigint.");
+  }
+
+  if (!Array.isArray(weights) || weights.length === 0) {
+    throw new TypeError("At least one bigint allocation weight is required.");
+  }
+
+  const seenKeys = new Set<string>();
+  let totalWeight = 0n;
+
+  for (const item of weights) {
+    requireNonEmpty(item.childKey, "childKey");
+    requireNonNegativeInteger(item.weight, `weight for ${item.childKey}`);
+    if (seenKeys.has(item.childKey)) {
+      throw new TypeError(`Duplicate child allocation key: ${item.childKey}.`);
+    }
+    seenKeys.add(item.childKey);
+    totalWeight += BigInt(item.weight);
+  }
+
+  if (totalWeight <= 0n) {
+    throw new RangeError("BigInt allocation weights must sum to a positive value.");
+  }
+
+  const working = weights.map((item) => {
+    const numerator = total * BigInt(item.weight);
+    return {
+      childKey: item.childKey,
+      value: numerator / totalWeight,
+      remainder: numerator % totalWeight
+    };
+  });
+
+  const baseTotal = working.reduce((sum, item) => sum + item.value, 0n);
+  let remainder = total - baseTotal;
+  const incrementByKey = new Set<string>();
+
+  const remainderOrder = [...working].sort((left, right) => {
+    if (left.remainder > right.remainder) return -1;
+    if (left.remainder < right.remainder) return 1;
+    return asciiCompare(left.childKey, right.childKey);
+  });
+
+  for (const item of remainderOrder) {
+    if (remainder <= 0n) break;
+    incrementByKey.add(item.childKey);
+    remainder -= 1n;
+  }
+
+  if (remainder !== 0n) {
+    throw new Error("BigInt largest-remainder allocation failed to reconcile.");
+  }
+
+  return Object.freeze(
+    weights.map((item) =>
+      Object.freeze({
+        childKey: item.childKey,
+        value:
+          working.find((entry) => entry.childKey === item.childKey)!.value +
+          (incrementByKey.has(item.childKey) ? 1n : 0n)
+      })
+    )
+  );
 }
 
 export interface SubdivisionSignals {
@@ -501,6 +575,22 @@ export function createProvinceSubdivision(
       allocation.population
     ] as const)
   );
+  const economicAllocations =
+    parent.economy.grossOutputMinorUnits === null
+      ? []
+      : allocateBigIntByLargestRemainder(
+          parent.economy.grossOutputMinorUnits,
+          recipe.children.map((child) => ({
+            childKey: child.childKey,
+            weight: child.populationWeight
+          }))
+        );
+  const economyByChildKey = new Map(
+    economicAllocations.map((allocation) => [
+      allocation.childKey,
+      allocation.value
+    ] as const)
+  );
 
   return Object.freeze(
     recipe.children.map((child) => {
@@ -530,9 +620,7 @@ export function createProvinceSubdivision(
           grossOutputMinorUnits:
             parent.economy.grossOutputMinorUnits === null
               ? null
-              : (parent.economy.grossOutputMinorUnits *
-                  BigInt(child.populationWeight)) /
-                BigInt(POPULATION_WEIGHT_TOTAL),
+              : economyByChildKey.get(child.childKey)!,
           dataClass: parent.economy.dataClass,
           sourceLineageIds: parent.economy.sourceLineageIds
         })
