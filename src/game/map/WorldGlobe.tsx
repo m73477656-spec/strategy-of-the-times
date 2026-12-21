@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import type { WorldFeature, WorldFeatureCollection } from "./world-data";
 import { findFeatureAt, getFeaturePolygons } from "./world-data";
@@ -158,7 +158,7 @@ function GlobeScene({
     camera.updateProjectionMatrix();
   }, [camera, zoom]);
 
-  const handleClick = (event: THREE.Event & { point: THREE.Vector3; stopPropagation: () => void }) => {
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
     if (!sphereRef.current || validFeatures.length === 0) return;
     const localPoint = sphereRef.current.worldToLocal(event.point.clone()).normalize();
