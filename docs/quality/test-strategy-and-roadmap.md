@@ -1,6 +1,6 @@
 # Quality Strategy, Acceptance Gates and Development Roadmap
 
-**Status:** Design proposal v0.1
+**Status:** Version 1.0 design baseline for owner approval
 
 ## 1. Test pyramid
 
