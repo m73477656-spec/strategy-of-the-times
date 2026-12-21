@@ -98,6 +98,12 @@ const FNV_OFFSET = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
 const UINT64_MASK = (1n << 64n) - 1n;
 
+const EXPECTED_MANIFEST_PATHS = Object.freeze({
+  countryRoster: "src/data/manifests/campaign-2025.json",
+  territorialRegistry: "src/data/manifests/territorial-entities-2025.json",
+  sourceManifest: "data/sources/manifest.json"
+});
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -237,6 +243,18 @@ function validateWorldPackageShape(
   }
   if (typeof value.approvalRequired !== "boolean") {
     errors.push("world-package-approval-required-must-be-boolean");
+  }
+  if (
+    value.approvalStatus === "proposed" &&
+    value.approvalRequired !== true
+  ) {
+    errors.push("proposed-world-package-must-require-approval");
+  }
+  if (
+    value.approvalStatus === "approved" &&
+    value.approvalRequired !== false
+  ) {
+    errors.push("approved-world-package-cannot-require-approval");
   }
 
   for (const field of ["countryRoster", "territorialRegistry", "sourceManifest", "geometry"]) {
@@ -513,6 +531,9 @@ export function validateWorldPackage(
   );
 
   if (countryReferenceValid) {
+    if (manifest.countryRoster.manifestPath !== EXPECTED_MANIFEST_PATHS.countryRoster) {
+      errors.push("country-roster-path-mismatch");
+    }
     if (manifest.countryRoster.manifestVersion !== countryManifest.manifestVersion) {
       errors.push("country-roster-version-mismatch");
     }
@@ -525,6 +546,9 @@ export function validateWorldPackage(
   }
 
   if (territoryReferenceValid) {
+    if (manifest.territorialRegistry.manifestPath !== EXPECTED_MANIFEST_PATHS.territorialRegistry) {
+      errors.push("territorial-registry-path-mismatch");
+    }
     if (manifest.territorialRegistry.manifestVersion !== territoryManifest.manifestVersion) {
       errors.push("territorial-registry-version-mismatch");
     }
@@ -545,6 +569,9 @@ export function validateWorldPackage(
   }
 
   if (sourceReferenceValid) {
+    if (manifest.sourceManifest.manifestPath !== EXPECTED_MANIFEST_PATHS.sourceManifest) {
+      errors.push("source-manifest-path-mismatch");
+    }
     if (manifest.sourceManifest.manifestVersion !== sourceManifest.manifestVersion) {
       errors.push("source-manifest-version-mismatch");
     }
@@ -632,6 +659,12 @@ export function validateWorldPackage(
 
   const fingerprint = calculateWorldPackageFingerprint(manifest);
   if (
+    manifest.packageFingerprint !== undefined &&
+    manifest.packageFingerprint !== null &&
+    !FNV64_PATTERN.test(manifest.packageFingerprint)
+  ) {
+    errors.push("world-package-fingerprint-invalid");
+  } else if (
     manifest.packageFingerprint !== undefined &&
     manifest.packageFingerprint !== null &&
     manifest.packageFingerprint !== fingerprint
