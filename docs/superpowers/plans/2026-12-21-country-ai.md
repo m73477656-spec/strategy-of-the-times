@@ -43,18 +43,18 @@ Create `src/simulation/systems/ai/ai-state.ts`, `utility.ts`, and tests.
 **Interfaces:**
 Define `CountryAIState`, `StrategicGoal`, `CandidateAction`; export `scoreAction(action, context, weights): UtilityBreakdown`.
 
-- [ ] **Step 1: Write failing tests** in ``utility_components_are_explainable`` for: `utility_components_are_explainable`;  `weights_and_scores_are_bounded`;  `same_inputs_same_score`;  `invalid_action_is_filtered`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/utility.test.ts` for: `utility_components_are_explainable`;  `weights_and_scores_are_bounded`;  `same_inputs_same_score`;  `invalid_action_is_filtered`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/utility.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/utility.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/utility.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/utility.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -72,18 +72,18 @@ Create `src/simulation/systems/ai/strategic-planner.ts` and scenario tests.
 **Interfaces:**
 Export `planStrategicActions(countryId, readModel, budget, rng): GameCommand[]`; schedule every 30 days or major event.
 
-- [ ] **Step 1: Write failing tests** in ``chooses_feasible_budget_policy`` for: `chooses_feasible_budget_policy`;  `does_not_spend_reserved_cash`;  `stable_tie_break_by_seed_and_actor_id`;  `no_plan_when_no_valid_candidate`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/strategic-planner.test.ts` for: `chooses_feasible_budget_policy`;  `does_not_spend_reserved_cash`;  `stable_tie_break_by_seed_and_actor_id`;  `no_plan_when_no_valid_candidate`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/strategic-planner.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/strategic-planner.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/strategic-planner.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/strategic-planner.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -101,18 +101,18 @@ Create `src/simulation/systems/ai/operational-planner.ts`, `threat-map.ts`, and 
 **Interfaces:**
 Export `planOperationalOrders(countryId, theater, readModel, budget, rng)`; weekly and daily for active theaters; cache by dependency versions.
 
-- [ ] **Step 1: Write failing tests** in ``does_not_order_unreachable_front`` for: `does_not_order_unreachable_front`;  `supply_deficit_changes_operational_plan`;  `uses_treaty_access_and_transport_capacity`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/operational-planner.test.ts` for: `does_not_order_unreachable_front`;  `supply_deficit_changes_operational_plan`;  `uses_treaty_access_and_transport_capacity`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/operational-planner.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/operational-planner.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/operational-planner.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/operational-planner.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -130,18 +130,18 @@ Create `src/simulation/systems/ai/tactical-planner.ts`, `command-emitter.ts`, an
 **Interfaces:**
 Export `planTacticalOrders(activeFormations, context, budget, rng)`; outputs pass through normal command validation and become effective next tick.
 
-- [ ] **Step 1: Write failing tests** in ``ai_command_uses_player_validator`` for: `ai_command_uses_player_validator`;  `cannot_create_units_or_equipment`;  `cannot_bypass_border_or_supply_rules`;  `over_budget_reduces_optional_search_only`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/ai/tactical-planner.test.ts` for: `ai_command_uses_player_validator`;  `cannot_create_units_or_equipment`;  `cannot_bypass_border_or_supply_rules`;  `over_budget_reduces_optional_search_only`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/tactical-planner.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/tactical-planner.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npx vitest run tests/unit/simulation/ai/tactical-planner.test.ts``  
+Run: `npx vitest run tests/unit/simulation/ai/tactical-planner.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
@@ -159,18 +159,18 @@ Create `tests/simulation/ai-world-benchmark.test.ts` and deterministic scenario 
 **Interfaces:**
 Benchmark all 196 actors under peace, crisis and multi-front war; report strategic/operational/tactical CPU separately.
 
-- [ ] **Step 1: Write failing tests** in ``all_196_countries_continue_simulating`` for: `all_196_countries_continue_simulating`;  `planner_budget_is_reported`;  `10_year_seeded_run_has_no_invariant_failures`;  `same_seed_replay_hash_matches`..
+- [ ] **Step 1: Write failing tests** in `tests/simulation/ai-world-benchmark.test.ts` for: `all_196_countries_continue_simulating`;  `planner_budget_is_reported`;  `10_year_seeded_run_has_no_invariant_failures`;  `same_seed_replay_hash_matches`..
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: ``npm run test:simulation -- tests/simulation/ai-world-benchmark.test.ts``  
+Run: `npm run test:simulation -- tests/simulation/ai-world-benchmark.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: ``npm run test:simulation -- tests/simulation/ai-world-benchmark.test.ts``  
+Run: `npm run test:simulation -- tests/simulation/ai-world-benchmark.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
