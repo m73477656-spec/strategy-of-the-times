@@ -11,10 +11,12 @@ import {
   type WorldPackageManifest
 } from "../../../src/data/world-package/validate-package";
 
+const candidateManifest = candidateManifest as unknown as WorldPackageManifest;
+
 describe("reproducible 2025 world package", () => {
   it("validates the candidate package references without claiming production readiness", () => {
     const report = validateWorldPackage(
-      worldPackageManifest,
+      candidateManifest,
       countryManifest,
       territoryManifest,
       sourceManifest
@@ -32,9 +34,9 @@ describe("reproducible 2025 world package", () => {
 
   it("rejects a package that references a different roster checksum", () => {
     const mismatched: WorldPackageManifest = {
-      ...worldPackageManifest,
+      ...candidateManifest,
       countryRoster: {
-        ...worldPackageManifest.countryRoster,
+        ...candidateManifest.countryRoster,
         rosterChecksum: "fnv1a64:0000000000000000"
       }
     };
@@ -52,7 +54,7 @@ describe("reproducible 2025 world package", () => {
 
   it("rejects geometry artifacts whose source records are still blocked", () => {
     const invalidPackage: WorldPackageManifest = {
-      ...worldPackageManifest,
+      ...candidateManifest,
       geometry: {
         status: "validated",
         artifactCount: 1,
@@ -87,7 +89,7 @@ describe("reproducible 2025 world package", () => {
   it("requires the package fingerprint and explicit owner decision for production", () => {
     expect(() =>
       assertWorldPackageProductionReady(
-        worldPackageManifest,
+        candidateManifest,
         countryManifest,
         territoryManifest,
         sourceManifest
@@ -95,7 +97,7 @@ describe("reproducible 2025 world package", () => {
     ).toThrow(/production/i);
 
     const fingerprint = calculateWorldPackageFingerprint(
-      worldPackageManifest
+      candidateManifest
     );
 
     expect(fingerprint).toMatch(/^fnv1a64:[0-9a-f]{16}$/);
@@ -103,9 +105,9 @@ describe("reproducible 2025 world package", () => {
 
   it("binds each submanifest to its exact repository path", () => {
     const mismatched: WorldPackageManifest = {
-      ...worldPackageManifest,
+      ...candidateManifest,
       territorialRegistry: {
-        ...worldPackageManifest.territorialRegistry,
+        ...candidateManifest.territorialRegistry,
         manifestPath: "data/unrelated/territorial-entities.json"
       }
     };
@@ -123,27 +125,27 @@ describe("reproducible 2025 world package", () => {
 
   it("computes a stable package fingerprint independent of object key insertion order", () => {
     const reordered = {
-      geometry: worldPackageManifest.geometry,
-      sourceManifest: worldPackageManifest.sourceManifest,
-      territorialRegistry: worldPackageManifest.territorialRegistry,
-      countryRoster: worldPackageManifest.countryRoster,
-      approvalRequired: worldPackageManifest.approvalRequired,
-      approvalStatus: worldPackageManifest.approvalStatus,
-      campaignEpoch: worldPackageManifest.campaignEpoch,
-      packageId: worldPackageManifest.packageId,
-      manifestVersion: worldPackageManifest.manifestVersion,
-      note: worldPackageManifest.note,
-      packageFingerprint: worldPackageManifest.packageFingerprint
+      geometry: candidateManifest.geometry,
+      sourceManifest: candidateManifest.sourceManifest,
+      territorialRegistry: candidateManifest.territorialRegistry,
+      countryRoster: candidateManifest.countryRoster,
+      approvalRequired: candidateManifest.approvalRequired,
+      approvalStatus: candidateManifest.approvalStatus,
+      campaignEpoch: candidateManifest.campaignEpoch,
+      packageId: candidateManifest.packageId,
+      manifestVersion: candidateManifest.manifestVersion,
+      note: candidateManifest.note,
+      packageFingerprint: candidateManifest.packageFingerprint
     } as WorldPackageManifest;
 
     expect(calculateWorldPackageFingerprint(reordered)).toBe(
-      calculateWorldPackageFingerprint(worldPackageManifest)
+      calculateWorldPackageFingerprint(candidateManifest)
     );
   });
 
   it("keeps artifact counts, feature counts and source lineage explicit", () => {
     const report = validateWorldPackage(
-      worldPackageManifest,
+      candidateManifest,
       countryManifest,
       territoryManifest,
       sourceManifest
