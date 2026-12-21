@@ -78,7 +78,7 @@ Claim score = 0.35*historicalBasis + 0.25*ethnicCulturalLink + 0.20*legalRecogni
 Resistance pressure:
 R = clamp(0.25*nationalIdentity + 0.20*repression + 0.20*warDamage + 0.15*foreignness + 0.10*unemployment + 0.10*externalSupport - 0.25*compliance - 0.15*legitimacy, 0, 1).
 
-Resistance approaches R with rate 0.04/day when growing and 0.02/day when declining. Policies:
+Resistance evolves as `resistance(t+1) = clamp(resistance(t) + lambda × (R - resistance(t)), 0, 1)`, with `lambda=0.04/day` when pressure is rising and `lambda=0.02/day` when pressure is falling. Policies:
 - Civil administration: moderate extraction, higher compliance, lower resistance.
 - Local autonomy: lower direct extraction, stronger local legitimacy, lower garrison burden.
 - Military administration: higher security/extraction potential, higher resistance.
