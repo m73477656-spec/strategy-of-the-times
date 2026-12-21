@@ -10,6 +10,10 @@
 
 **Spec:** `docs/game-design/GAME_DESIGN_DOCUMENT.md`, `docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md`, `docs/game-design/architecture.md`, and the subsystem document named by this plan.
 
+## Dependencies
+
+Depends on Plan 01 for branded IDs, immutable definitions, invariants and engine-facing world contracts. The GIS ingest/build work can be prepared independently, but integration into the authoritative world waits for Plan 01.
+
 ## Global Constraints
 
 - Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
