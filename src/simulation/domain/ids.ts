@@ -6,6 +6,7 @@ export type BrandedId<Kind extends string> = string & {
 
 export type CampaignId = BrandedId<"CampaignId">;
 export type CountryId = BrandedId<"CountryId">;
+export type TerritoryId = BrandedId<"TerritoryId">;
 export type ProvinceId = BrandedId<"ProvinceId">;
 export type ActorId = BrandedId<"ActorId">;
 export type GovernmentId = BrandedId<"GovernmentId">;
@@ -37,6 +38,10 @@ export function toCampaignId(value: string): CampaignId {
 
 export function toCountryId(value: string): CountryId {
   return toBrandedId(value, "CountryId");
+}
+
+export function toTerritoryId(value: string): TerritoryId {
+  return toBrandedId(value, "TerritoryId");
 }
 
 export function toProvinceId(value: string): ProvinceId {

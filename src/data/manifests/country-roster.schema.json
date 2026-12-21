@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://strategy-of-the-times.invalid/schema/country-roster.schema.json",
+  "title": "Strategy of the Times candidate country roster",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "campaignEpoch",
+    "approvalStatus",
+    "approvalRequired",
+    "expectedPlayableCount",
+    "rosterComposition",
+    "rosterChecksum",
+    "sourceDocument",
+    "sourceSection",
+    "playableCountries"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "campaignEpoch": {
+      "const": "2025-01-01T00:00:00.000Z"
+    },
+    "approvalStatus": {
+      "enum": [
+        "proposed",
+        "approved"
+      ]
+    },
+    "approvalRequired": {
+      "type": "boolean"
+    },
+    "expectedPlayableCount": {
+      "const": 196
+    },
+    "rosterComposition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rosterChecksum": {
+      "type": "string",
+      "pattern": "^fnv1a64:[0-9a-f]{16}$"
+    },
+    "sourceDocument": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceSection": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string"
+    },
+    "approvalRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestVersion",
+        "approvedBy",
+        "approvedAt",
+        "decisionRecord",
+        "rosterChecksum"
+      ],
+      "properties": {
+        "manifestVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decisionRecord": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rosterChecksum": {
+          "type": "string",
+          "pattern": "^fnv1a64:[0-9a-f]{16}$"
+        }
+      }
+    },
+    "playableCountries": {
+      "type": "array",
+      "minItems": 196,
+      "maxItems": 196,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "isoAlpha3",
+          "externalCodes",
+          "displayName",
+          "politicalEntityType",
+          "internationalStatus",
+          "territoryId",
+          "rosterClass",
+          "sourceDocument",
+          "sourceSection"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^country\\.[a-z0-9-]{1,120}$"
+          },
+          "isoAlpha3": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z]{3}$"
+          },
+          "externalCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "politicalEntityType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "internationalStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "territoryId": {
+            "type": "string",
+            "pattern": "^territory\\.[a-z0-9-]{1,120}$"
+          },
+          "rosterClass": {
+            "enum": [
+              "un-member",
+              "additional-playable-proposal"
+            ]
+          },
+          "sourceDocument": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceSection": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "approvalStatus": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "approvalRecord"
+        ],
+        "properties": {
+          "approvalRequired": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "approvalRequired": {
+            "const": true
+          }
+        },
+        "not": {
+          "required": [
+            "approvalRecord"
+          ]
+        }
+      }
+    }
+  ]
+}
