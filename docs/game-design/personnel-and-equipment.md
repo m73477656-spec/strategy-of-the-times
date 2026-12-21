@@ -78,3 +78,14 @@ Acceptance:
 - Production consumes exact recipe and creates stock only on completion.
 - Unit cannot receive unavailable/reserved equipment.
 - Repair consumes parts/workshop capacity and condition never exceeds 1.
+
+## 10. Historical inventory provenance — v1.0
+
+Initial armed forces, unit structure and equipment inventory are stored as dated estimates where public records do not disclose readiness, serviceability or exact deployed quantities. Separate:
+- total inventory;
+- active/in-service inventory;
+- stored/reserve inventory;
+- deployed/assigned inventory;
+- operational/serviceable estimate;
+- order/delivery pipeline.
+Do not collapse these into one number. For each equipment record store source date, model/variant, country/operator, count range, status, confidence and evidence. Classified or unavailable data is unknown, not zero. Combat statistics remain gameplay-normalized and must not be described as exact real-world performance.
