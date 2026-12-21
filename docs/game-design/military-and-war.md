@@ -109,3 +109,14 @@ Casualty allocation must explicitly identify the receiving side. A bounded initi
 Side B is calculated symmetrically. Apply personnel/equipment losses separately by committed strength and category; cap losses at physically available quantities. This formula is a gameplay abstraction and must be calibrated against broad historical ranges, not presented as a prediction model.
 
 Combat resolution is per battle instance and tick. A single province can contain several battles or no battle while control pressure continues. Control changes are resolved only by the province-control state machine, never by casualty calculation alone.
+
+
+## Intelligence, reconnaissance and military Actor Knowledge
+
+Military simulation resolves against actual unit locations, readiness, supply, stocks and command state in WorldState. A country AI does not receive these true values for foreign forces. It plans from its own ActorKnowledgeReadModel: public order-of-battle sources, satellite/air/naval observation events, signals/human intelligence abstractions, diplomatic reporting, combat contact and stale historical estimates.
+
+Every report records actorId, subject (country/unit/formation/territory), reported value or range, confidence, validAt/observationPeriod, publishedAt if public, knownAt for the acquiring actor, sourceVersion, acquisition event, and expiry/reassessment policy. Reports can be wrong, stale, deceptive or deliberately incomplete. Actual combat and movement never use the enemy estimate as authoritative state.
+
+Initial campaign intelligence must reflect only sources available to that actor by 2025-01-01. A later historical publication may be used to construct the World Baseline or audit true initial force state, but it does not become initial AI knowledge. Reconnaissance and intelligence events update only the acquiring actor's knowledge unless a publication or explicit sharing event makes it available to others.
+
+Acceptance: identical actual force state can produce different actor beliefs; hidden forces are not leaked; an actor cannot target with exact hidden state absent a valid observation rule; stale reports lose confidence or become stale according to their defined policy; unknown strength is not zero.
