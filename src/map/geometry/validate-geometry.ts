@@ -527,10 +527,10 @@ export function validateGeometry(value: unknown): GeometryValidationResult {
       return Object.freeze({
         valid: false,
         errors: Object.freeze([{
-          code: error.code,
+          code: error.code as GeometryValidationError["code"],
           path: error.path,
           message: error.message
-        }])
+        } satisfies GeometryValidationError])
       });
     }
 
