@@ -1,7 +1,7 @@
 # Strategy of the Times — Master Design Specification
 
-**Status:** Draft for owner review  
-**Version:** GDD / Architecture 0.1  
+**Status:** Version 1.0 — proposed final architecture/GDD baseline for owner approval  
+**Version:** GDD / Architecture 1.0  
 **Date:** 2026-12-21  
 **Implementation status:** Design only; no game code is authorized.
 
