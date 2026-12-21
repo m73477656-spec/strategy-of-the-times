@@ -22,7 +22,7 @@ Orders: defend, hold, probe, attack, breakthrough, withdraw, reserve, secure, am
 
 ## 4. Movement
 
-Movement uses province/transport graph. Travel days = ceil(edgeDistance / (baseSpeed × terrain × weather × congestion × supplyFactor)). Movement requires legal path, reserved transport capacity and supply/command constraints. Rail consumes rail capacity; sea movement needs transport hulls and sea control; airlift consumes aircraft and airfield throughput.
+Movement uses province/transport graph. travelHours = edgeDistanceKm / baseSpeedKmH × terrainTime × weatherTime × congestionTime × oppositionTime × supplyTime. Each multiplier is a time multiplier: values above 1 increase travel time; supply coverage below 1 increases travel time. Movement requires legal path, reserved transport capacity and supply/command constraints. Rail consumes rail capacity; sea movement needs transport hulls and sea control; airlift consumes aircraft and airfield throughput.
 
 Strategic redeployment reduces combat effectiveness during transit. Enemy interception, interdiction and infrastructure damage can delay or abort movement. No instant movement on map click.
 
@@ -44,7 +44,7 @@ D = Σ(strength × equipmentRatio × readiness × organization × morale × supp
 
 Soft/hard attack and armor/piercing are separate channels by equipment. Terrain, weather, river crossing, fortification, air superiority, naval support, reconnaissance, surprise and command apply bounded modifiers.
 
-Casualty share = opponentPower/(ownPower+opponentPower+epsilon) × battleIntensity × exposure. Casualties are capped by committed personnel/equipment. Battle changes control pressure; it never automatically changes legal ownership. Retreat occurs on organization/morale thresholds, withdrawal order or encirclement/supply collapse.
+For side A, lossFractionA = clamp(baseLossRate × battleIntensity × exposureA × (powerB / max(powerA + powerB, epsilon)), 0, maxDailyLossFraction); calculate side B symmetrically. Apply personnel and equipment losses separately, capped by committed strength and physically available quantities. This is a gameplay abstraction, not a real-world casualty prediction. Battle changes control pressure; it never automatically changes legal ownership. Retreat occurs on organization/morale thresholds, withdrawal order or encirclement/supply collapse.
 
 ## 7. Losses and recovery
 
