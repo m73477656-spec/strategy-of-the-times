@@ -47,26 +47,26 @@ Create `src/simulation/domain/ids.ts`, `src/simulation/domain/world-state.ts`, `
 **Interfaces:**
 Export branded IDs and `WorldState`; implement `Fixed` as integer-backed scaled value with explicit scale and checked arithmetic.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/math/fixed-point.test.ts` covering: `adds_and_multiplies_without_float_drift`, `rejects_overflow`, `rounds_half_values_by_documented_rule`.
+- [x] Write first: fixed-point tests cover exact ratio arithmetic, signed 64-bit overflow, half rounding, division by zero, zero denominator and boundary values. RED was recorded in CI runs #7–#8 (`50902305781`, `50902543411`).
 
-- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+- [x] Verify expected RED before implementation.
 
 Run: `npx vitest run tests/unit/simulation/math/fixed-point.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
-- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+- [x] Implement `Fixed` with `bigint`, scale 10,000, checked signed 64-bit results and ties-away-from-zero rounding; add branded IDs and typed campaign/entity indexes.
 
-- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+- [x] Run focused and full subsystem tests.
 
 Run: `npx vitest run tests/unit/simulation/math/fixed-point.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
-- [ ] **Step 5: Run typecheck and inspect the diff.**
+- [x] Run TypeScript strict, ESLint and production build.
 
 Run: `npm run typecheck`  
 Expected: exit code 0; no unrelated files changed.
 
-- [ ] **Step 6: Commit this task as one coherent change.**
+- [x] Commit and verify GREEN: CI run #9 (`50902954734`), 12/12 tests, strict typecheck, ESLint and build all passed.
 
 ### Task 2: Seeded random streams
 
@@ -76,26 +76,26 @@ Create `src/simulation/core/rng.ts` and `tests/unit/simulation/core/rng.test.ts`
 **Interfaces:**
 Export `createRng(seed: bigint): RngState`, `nextUint64(state): [bigint,RngState]`, and `forkRng(root, streamKey): RngState`.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/rng.test.ts` covering: `same_seed_same_sequence`, `separate_streams_do_not_advance_each_other`, `serialization_round_trip_preserves_next_value`.
+- [x] Write tests for deterministic sequences, independent forks, non-mutating advancement, JSON-safe restoration and malformed state rejection. RED recorded in CI run #10 (`50903163297`).
 
-- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+- [x] Verify the missing RNG module fails while all 12 pre-existing tests pass.
 
 Run: `npx vitest run tests/unit/simulation/core/rng.test.ts`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
-- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+- [x] Implement versioned xoshiro256**, SplitMix64 v1 seed expansion and FNV-1a 64 v1 keyed forks; serialize four uint64 words as fixed-width hex strings.
 
-- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+- [x] Verify deterministic replay and JSON round-trip.
 
 Run: `npx vitest run tests/unit/simulation/core/rng.test.ts`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
-- [ ] **Step 5: Run typecheck and inspect the diff.**
+- [x] Run strict typecheck, ESLint and production build.
 
 Run: `npm run typecheck`  
 Expected: exit code 0; no unrelated files changed.
 
-- [ ] **Step 6: Commit this task as one coherent change.**
+- [x] Commit and verify GREEN: CI run #12 (`50904243582`), 16/16 tests, typecheck, ESLint and build passed.
 
 ### Task 3: Commands and event ledger
 
@@ -103,28 +103,32 @@ Expected: exit code 0; no unrelated files changed.
 Create `src/simulation/core/commands.ts`, `src/simulation/core/events.ts`, and tests under `tests/unit/simulation/core/`.
 
 **Interfaces:**
-Define discriminated `GameCommand`, `CommandResult`, `GameEvent`; `applyCommand(state, command): CommandResult`; command IDs and idempotency keys are unique per campaign.
+Define discriminated `GameCommand`, `CommandResult` and `GameEvent`; `applyCommand(state, command, commandLedger, eventLedger)` returns a staged application, while command IDs and idempotency keys are campaign-scoped.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/commands.test.ts` covering: `duplicate_idempotency_key_is_noop`, `invalid_command_returns_stable_rejection_code`, `events_record_before_after_and_cause`.
+- [x] Write tests for exactly-once idempotency, invalid rate rejection, immutable before/after event payload, stale revisions, command-ID reuse and idempotency-key reuse. RED recorded in CI run #13 (`50904695197`).
 
-- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+- [x] Verify `commands.ts`/`events.ts` are missing while all 16 previous tests remain green.
 
 Run: `npx vitest run tests/unit/simulation/core`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
-- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+- [x] Implement a typed `SetTaxRate` command, stable rejection codes, campaign-scoped command receipts and append-only event ledger.
 
-- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+- [x] Verify original state is unchanged on rejection/replay; accepted commands update only the immutable country state copy and append one causality-linked event.
 
 Run: `npx vitest run tests/unit/simulation/core`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
-- [ ] **Step 5: Run typecheck and inspect the diff.**
+- [x] Run full unit suite, TypeScript strict, ESLint and production build.
 
 Run: `npm run typecheck`  
 Expected: exit code 0; no unrelated files changed.
 
-- [ ] **Step 6: Commit this task as one coherent change.**
+- [x] Commit and verify GREEN: CI run #14 (`50905089663`), 21/21 tests, strict typecheck, ESLint and build passed.
+
+**Implemented command scope:** `SetTaxRate` is the first live command. The rest of the command vocabulary from the architecture (policy, budgets, construction, production, conscription, mobilization, units, treaties, war, sanctions and trade) will be introduced with their owning domain models and validation rules; no success-shaped placeholder handlers are exposed.
+
+Event records carry stable event ID/type, campaign, tick, sequence, source system, ruleset version, actor and target IDs, command or cause-event linkage, before/after payload values with units, visibility and severity. The event ledger enforces campaign ownership and strictly increasing sequences; corrections are compensating events, never edits to prior events.
 
 ### Task 4: Daily scheduler and atomic tick
 

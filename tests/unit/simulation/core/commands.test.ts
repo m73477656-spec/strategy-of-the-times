@@ -143,6 +143,9 @@ describe("command application and idempotency", () => {
     });
     expect(Object.isFrozen(event)).toBe(true);
     expect(Object.isFrozen(event.payload)).toBe(true);
+    expect(Object.isFrozen(event.payload.before)).toBe(true);
+    expect(Object.isFrozen(event.targetIds)).toBe(true);
+    expect(Object.isFrozen(event.visibleToActorIds)).toBe(true);
   });
 
   it("rejects a stale expected revision without modifying the world", () => {
@@ -159,6 +162,36 @@ describe("command application and idempotency", () => {
       code: "STALE_REVISION"
     });
     expect(result.state).toBe(state);
+  });
+
+  it("does not allow reusing one command ID with a different idempotency key", () => {
+    const state = createWorld();
+    const command = createCommand();
+    const first = applyCommand(
+      state,
+      command,
+      createCommandLedger(campaignId),
+      createEventLedger(campaignId)
+    );
+
+    const reused = applyCommand(
+      first.state,
+      createCommand({
+        commandId: command.commandId,
+        idempotencyKey: toIdempotencyKey("idem-tax-deu-002"),
+        expectedRevision: 1,
+        taxRateBasisPoints: 5_000
+      }),
+      first.commandLedger,
+      first.eventLedger
+    );
+
+    expect(reused.result).toMatchObject({
+      status: "rejected",
+      code: "COMMAND_ID_REUSED"
+    });
+    expect(reused.state).toBe(first.state);
+    expect(reused.eventLedger).toBe(first.eventLedger);
   });
 
   it("does not allow reusing one idempotency key for a different command", () => {

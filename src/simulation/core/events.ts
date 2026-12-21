@@ -63,7 +63,7 @@ export class EventLedgerIntegrityError extends Error {
 }
 
 function deepFreeze<T>(value: T): T {
-  if (typeof value !== "object" || value === null || Object.isFrozen(value)) {
+  if (typeof value !== "object" || value === null) {
     return value;
   }
 
@@ -71,7 +71,7 @@ function deepFreeze<T>(value: T): T {
     deepFreeze(child);
   }
 
-  return Object.freeze(value);
+  return Object.isFrozen(value) ? value : Object.freeze(value);
 }
 
 export function createEventLedger(
@@ -110,6 +110,10 @@ export function appendEvent(
     throw new EventLedgerIntegrityError(
       `Duplicate event ID: ${event.eventId}.`
     );
+  }
+
+  if (!Number.isSafeInteger(ledger.nextSequence + 1)) {
+    throw new EventLedgerIntegrityError("Event sequence cannot be incremented safely.");
   }
 
   const immutableEvent = deepFreeze({ ...event });

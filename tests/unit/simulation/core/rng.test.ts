@@ -24,6 +24,21 @@ describe("deterministic RNG streams", () => {
     }
   });
 
+  it("matches the versioned xoshiro256** golden sequence", () => {
+    let state = createRng(2025n);
+    const expected = [
+      0xc9fcbf65c046112fn,
+      0x7b7b3399e150a198n,
+      0x68f6f146f11e19c1n
+    ];
+
+    for (const value of expected) {
+      const [actual, nextState] = nextUint64(state);
+      expect(actual).toBe(value);
+      state = nextState;
+    }
+  });
+
   it("keeps forked streams independent and does not mutate the root", () => {
     const root = createRng(77n);
     const economy = forkRng(root, "economy");

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   toCampaignId,
+  toCommandId,
   toCountryId,
+  toIdempotencyKey,
   toProvinceId
 } from "../../../../src/simulation/domain/ids";
 
@@ -17,6 +19,13 @@ describe("branded domain IDs", () => {
     expect(() => toCampaignId("")).toThrow(TypeError);
     expect(() => toCountryId(" DEU")).toThrow(TypeError);
     expect(() => toProvinceId("DEU-001 ")).toThrow(TypeError);
+  });
+
+  it("validates command and idempotency identifiers", () => {
+    expect(toCommandId("cmd-0001")).toBe("cmd-0001");
+    expect(toIdempotencyKey("request-0001")).toBe("request-0001");
+    expect(() => toCommandId("")).toThrow(TypeError);
+    expect(() => toIdempotencyKey("key with spaces")).toThrow(TypeError);
   });
 
   it("rejects path separators and identifiers longer than 128 characters", () => {

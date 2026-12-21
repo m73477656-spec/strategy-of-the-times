@@ -438,13 +438,6 @@ export function applyCommand<
     );
   }
 
-  if (state.campaign.revision === Number.MAX_SAFE_INTEGER) {
-    return rejectAndRecord(
-      "REVISION_OVERFLOW",
-      "The campaign revision cannot be incremented safely."
-    );
-  }
-
   if (countryState.taxRateBasisPoints === command.taxRateBasisPoints) {
     const result: AcceptedCommandResult = Object.freeze({
       status: "accepted",
@@ -468,8 +461,15 @@ export function applyCommand<
     };
   }
 
+  if (state.campaign.revision === Number.MAX_SAFE_INTEGER) {
+    return rejectAndRecord(
+      "REVISION_OVERFLOW",
+      "The campaign revision cannot be incremented safely."
+    );
+  }
+
   const sequence = eventLedger.nextSequence;
-  const event: GameEvent = Object.freeze({
+  const event: GameEvent = {
     eventId: toEventId(`evt-${sequence}`),
     eventType: "COUNTRY_TAX_RATE_CHANGED",
     campaignId: state.campaign.campaignId,
@@ -495,7 +495,7 @@ export function applyCommand<
     visibleToActorIds: Object.freeze([envelope.actorId]),
     severity: "info",
     effectiveDay: state.campaign.day
-  });
+  };
 
   const nextEventLedger = appendEvent(eventLedger, event);
   const nextCountries = new Map(state.countries);
