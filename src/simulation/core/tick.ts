@@ -213,23 +213,35 @@ export function advanceOneDay<
     const treatyUpdates = new Map<TreatyId, TTreatyState>();
 
     const streamKey = system.rngStreamKey ?? system.id;
-    assertPermission(system.id, system.reads, "rngStreams", "read");
-    assertPermission(system.id, system.writes, "rngStreams", "write");
-
-    const persistedRng = workingState.rngStreams.get(streamKey);
-    let randomState: RngState = persistedRng
-      ? (persistedRng as RngState)
-      : forkRng(createRng(workingState.campaign.seed), streamKey);
+    let randomState: RngState | undefined;
     let randomUsed = false;
+
+    const ensureRandomState = (access: "read" | "write"): RngState => {
+      assertPermission(system.id, system.reads, "rngStreams", "read");
+      if (access === "write") {
+        assertPermission(system.id, system.writes, "rngStreams", "write");
+      }
+
+      if (!randomState) {
+        const persistedRng = workingState.rngStreams.get(streamKey);
+        randomState = persistedRng
+          ? (persistedRng as RngState)
+          : forkRng(createRng(workingState.campaign.seed), streamKey);
+      }
+
+      return randomState;
+    };
 
     const random: SimulationRandom = Object.freeze({
       nextUint64: (): bigint => {
-        const [value, nextState] = nextUint64(randomState);
+        const currentRandomState = ensureRandomState("write");
+        const [value, nextState] = nextUint64(currentRandomState);
         randomState = nextState;
         randomUsed = true;
         return value;
       },
-      snapshot: (): RngStreamState => freezeRngState(randomState)
+      snapshot: (): RngStreamState =>
+        freezeRngState(ensureRandomState("read"))
     });
 
     const writer: SimulationStateWriter<
