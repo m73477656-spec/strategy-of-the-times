@@ -23,7 +23,7 @@ test("economy controls apply a validated infrastructure investment", async ({ pa
   await page.goto("/");
   await page.getByRole("button", { name: /Экономика/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Экономика" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Экономика", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Запустить программу/ }).click();
   await expect(page.getByText("Инвестиции в инфраструктуру профинансированы.")).toBeVisible();
 });
@@ -35,5 +35,5 @@ test("navigation remains usable on a narrow viewport", async ({ page }) => {
   const economyButton = page.getByRole("button", { name: /Экономика/ });
   await expect(economyButton).toBeVisible();
   await economyButton.click();
-  await expect(page.getByRole("heading", { name: "Экономика" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Экономика", exact: true })).toBeVisible();
 });
