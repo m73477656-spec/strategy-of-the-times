@@ -224,9 +224,22 @@ After all three gates are closed, wait for the owner's separate command before s
 
 Changes were committed only to `docs/game-design-architecture`. The branch was created for documentation work and remains separate from `main`.
 
-At the final repository-state check, record:
-- `main` SHA;
-- `docs/game-design-architecture` SHA;
-- status and head SHA for PRs #1–#5 and their source branches.
+Final repository-state verification:
 
-No PR was created, merged, closed or updated by this documentation work. The original five feature branches were not targeted for writes.
+| Ref | Final verification |
+|---|---|
+| `main` | `2e2bc63d98b0996f74a76287d034db5d5cc8c741` — unchanged |
+| `docs/initial-roadmap` | `ce5fd88524d4d0491e3f9d1411fc053bef0abebc` — unchanged |
+| `feat/web-supabase-foundation` | `ef43580ce8653ce0e69b961a9e4aa988fb5932a2` — unchanged |
+| `feat/browser-earth-globe` | `9d2d28235ae76fad1a0a5b0b1824a5b058cafced` — unchanged |
+| `feat/browser-globe-mvp` | `5dc7497f54258ee634840057aa29f98920d20ee7` — unchanged |
+| `feat/interactive-political-globe` | `41cf831ee78090a36d42edc3c161c8f31cbd7681` — unchanged |
+
+All five pre-existing PRs remained **open and unmerged** at final check:
+- PR #1: `docs/initial-roadmap → main`, head `ce5fd88524d4d0491e3f9d1411fc053bef0abebc`.
+- PR #2: `feat/web-supabase-foundation → docs/initial-roadmap`, head `ef43580ce8653ce0e69b961a9e4aa988fb5932a2`.
+- PR #3: `feat/browser-earth-globe → main`, head `9d2d28235ae76fad1a0a5b0b1824a5b058cafced`.
+- PR #4: `feat/browser-globe-mvp → main`, head `5dc7497f54258ee634840057aa29f98920d20ee7`.
+- PR #5: `feat/interactive-political-globe → main`, head `41cf831ee78090a36d42edc3c161c8f31cbd7681`.
+
+The documentation branch head after this report commit is recorded in the delivery message. No PR was created, merged, closed or updated by this documentation work. The original five feature branches were not targeted for writes.
