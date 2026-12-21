@@ -2,7 +2,8 @@
 
 **Status:** Architecture/GDD decision proposal v1.0  
 **Campaign epoch:** 2025-01-01  
-**Knowledge cutoff:** 2025-01-01  
+**Initial Actor Knowledge as-of:** 2025-01-01 00:00 UTC  
+**World Baseline epoch:** 2025-01-01 00:00 UTC  
 **Implementation status:** Documentation only. No datasets imported and no game code changed.
 
 ## 1. Campaign time and information policy
@@ -14,19 +15,53 @@ Two dates must never be conflated:
 - `validAt`: the date/time the fact describes in the simulated world.
 - `publishedAt`: the date/time the source made the fact publicly available.
 
-The default campaign information cutoff is 2025-01-01. A source released after this cutoff cannot be used to give the initial AI or player knowledge that would not have been available at campaign start. A later-revised historical series may be retained in a research archive, but cannot silently replace the campaign's frozen baseline.
+## Temporal data model: World Baseline vs Actor Knowledge
 
-When an annual 2024 statistic was not published by 2025-01-01, use the latest available pre-cutoff observation (often 2023 or earlier), or a documented estimate. Carry-forward is not equivalent to a verified 2025 observation and must be marked as an estimate.
+The campaign epoch is **2025-01-01 00:00 UTC**. It is not a blanket publication cutoff for reconstructing the historical truth, and it is not the date on which every actor knew every fact.
 
-Every data value stores:
-- `fieldId`, `entityId`, `value`, `unit`, `category`;
-- `validAt`, `referencePeriodStart`, `referencePeriodEnd`;
-- `publishedAt`, `retrievedAt`, `sourceRelease`, `sourceRecordId`;
-- `sourceUrl`, `publisher`, `licenseId`, `sha256`;
-- `method`, `transformationVersion`, `uncertaintyLow`, `uncertaintyHigh`;
-- `confidence`, `reviewStatus`, `lineageIds`.
+### World Baseline
 
-A datum is not considered source-backed until the exact downloaded artifact, checksum, release and license are archived in the content manifest.
+`WorldBaseline` is the versioned representation of the factual state of the simulated world at the campaign epoch. A source may be published after 2025-01-01 and still be used to reconstruct this baseline when it genuinely describes that historical period, its retrospective nature is documented, the source is suitable for the field, and all provenance, uncertainty, source-version, licence, and transformation records are retained. The fact's truth date and its publication date remain distinct.
+
+### Actor Knowledge
+
+`ActorKnowledge` is a separate, actor-scoped model of the facts, assessments, estimates, and unknowns that a particular state, government, intelligence service, or player actor could have accessed at a given campaign time. At initialisation, it contains only information that could have been available to that actor by **2025-01-01 00:00 UTC**. A later publication cannot be included in initial knowledge merely because it describes an earlier date. Information may enter an actor's knowledge later through publication, intelligence collection, reconnaissance, diplomatic communication, trade observation, or other explicit in-game acquisition events.
+
+### Required fact metadata
+
+Every fact or assessment stores, where applicable:
+
+- `validAt`: point in simulated time when the assertion is true; separate from source publication.
+- `observationPeriod`: start and end of the period measured or observed; do not silently treat an annual average as a point-in-time fact.
+- `publishedAt`: date/time the source became publicly available; nullable for non-public / classified evidence.
+- `sourceVersion`: immutable identifier for the exact upstream release, version, record and checksum.
+- `knownAt`: first time this fact/assessment became available to the specified actor; this is actor-scoped, not a global property.
+- `confidence`: versioned categorical confidence (for example high, medium, low, very-low, unknown), optionally accompanied by a numeric range / probability where methodology supports it.
+- `source`, `license`, `method`, `transformationVersion`, `uncertaintyRange`, `lineage`, and the data class (verified, estimate, or gameplay).
+
+For public information, `knownAt` cannot precede `publishedAt` unless an independently evidenced earlier release/access path exists. For intelligence or private sources, `publishedAt` may be null; the acquiring actor and acquisition event still require provenance. A fact can have many actor-specific knowledge records with different `knownAt`, confidence, precision, and content.
+
+### Read boundary and information leakage
+
+Simulation systems use `WorldBaseline` and authoritative mutable `WorldState` to resolve actual outcomes. AI planners and player-facing decision-support systems receive only an `ActorKnowledgeReadModel(actorId, asOfTick)` assembled from that actor's eligible knowledge records. They must not receive the unfiltered baseline or another actor's private knowledge. An actor can hold an incorrect, incomplete, stale, or deliberately deceptive assessment; this must not overwrite the actual world fact.
+
+Unknown is not zero. Missing intelligence is represented as unknown, stale, disputed, or not observed, never silently replaced with the true value. Any omniscient diagnostics are development-only and excluded from normal player/AI APIs and release UI.
+
+### Required temporal tests
+
+- A report published in 2026 about a measured 2024 value can be included in the documented 2025 World Baseline if it actually describes the epoch, but is absent from every actor's initial 2025 Knowledge unless an earlier acquisition path is proven.
+- An observation published and known by actor A before the epoch is not automatically visible to actor B.
+- An intelligence report can be available to its acquiring actor before public publication, while remaining unavailable to other actors.
+- A later campaign publication or reconnaissance event changes only eligible ActorKnowledge records at the event's effective tick; it does not rewrite the frozen baseline.
+- An unknown enemy unit count never displays or behaves as zero actual units.
+- Save/reload and seeded replay preserve each actor's knowledge state and acquisition event history.
+
+This temporal model supersedes any earlier wording that used one global "information cutoff" to govern both source ingestion and initial actor knowledge.
+
+
+Every imported fact/assessment stores `fieldId`, entity and optional actor IDs, value/units/data class, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, source/publisher/URL/record ID, `licenseId`, checksum, method, transformation version, uncertainty range, review status and lineage IDs. For public facts, `knownAt` cannot precede public availability unless an earlier actor-specific access path is evidenced. For classified/private evidence, `publishedAt` may be null.
+
+A source-backed value requires the exact input artifact, checksum, release and licence to be archived in the content manifest. Publication date does not decide whether a retrospective value describes the epoch; it decides when that information could become public.
 
 ## 2. Three non-interchangeable data categories
 
@@ -61,11 +96,11 @@ A derived value retains links to every input and formula version. Never overwrit
 | Treaties and alliances | UN Treaty Collection, official alliance documents and government releases | Membership, obligations, treaty dates | Signature, ratification, entry into force and suspension are distinct states |
 | Conflicts and incidents | Official statements and properly licensed conflict datasets | Conflict status, control evidence, event chronology | Event datasets have coding definitions and access/licensing conditions |
 
-No single source is authoritative for every field. Resolve conflicts field-by-field with a documented precedence rule, not by choosing one universal provider. Every release must have been published on or before 2025-01-01 to enter the initial information state. For macroeconomics, use an archived IMF WEO vintage available by the cutoff (for example October 2024) and the latest World Bank WDI observations/releases available by the cutoff; later releases can be kept in a research archive but not silently imported into the start state. For population grids, use only a pre-cutoff release. A 2025-epoch GHSL/WorldPop product published after 2025-01-01 is not eligible for the initial knowledge state, even if it estimates a 2025 reference epoch.
+No single source is authoritative for every field. Resolve conflicts field-by-field with documented precedence. For World Baseline, later-published retrospective datasets may be used if the observation period genuinely covers 2025-01-01 and the revision, source vintage, methodology, licence and uncertainty are recorded. For initial Actor Knowledge, use only information demonstrably accessible to the relevant actor by 2025-01-01; for example, IMF WEO October 2024 and World Bank WDI vintages then available. A later GHSL/WorldPop release that estimates the 2025 epoch may support World Baseline, but it does not become initial actor knowledge solely because its valid/observation date is 2025.
 
 ## 4. Geographic boundary options
 
-The current geoBoundaries API documentation reports a global development build with 49,191 ADM2 units and 49,084 ADM2 units linked to both ADM0 and ADM1. These counts are a scale reference, not the final campaign count: the campaign must use a numbered release available by the 2025-01-01 information cutoff, and its own count must be recomputed from downloaded files.
+The candidate archive is geoBoundaries gb70 (7.0), release date 2024-12-01. A release date alone does not establish that each boundary represents 2024/2025 or is commercially redistributable. The exact count of gb70 ADM2 features has not yet been calculated from downloaded archive artifacts. Current/development API counts must not be substituted for an archived-release count. See [the file-level geodata and licence audit](geodata-source-license-audit.md).
 
 ### Option A — ADM1-only
 Approximate scale reference: 3,230 ADM1 units in the current geoBoundaries development build.
@@ -131,7 +166,7 @@ The 196 playable-country count is a game roster requirement, not an automated re
 
 A territory can exist on the map without being a playable sovereign state. A playable country can have multiple discontiguous map territories. A disputed territory may have competing claims and a de facto controller without forcing one universal diplomatic recognition value.
 
-The exact 196-entry roster and its disputed-status policy remain a content sign-off gate. Do not silently infer it from Natural Earth feature counts.
+The 196-entry political composition is proposed in [country-roster-196.md](country-roster-196.md) and remains a sign-off gate. Do not infer the playable roster from Natural Earth feature counts, geoBoundaries feature counts, or ISO code lists.
 
 ## 7. Geography and topology pipeline
 
@@ -179,6 +214,8 @@ Existing 100 ms median / 250 ms p95 daily-tick values are aspirational targets o
 
 ## 10. License gate
 
+See the [detailed source-by-source commercial-use and redistribution audit](geodata-source-license-audit.md). gb70 remains a candidate, not an approved source.
+
 - Natural Earth is public domain and suitable for overview cartography.
 - geoBoundaries files must be reviewed by release, product and individual file license; archive attribution and release metadata.
 - GADM is not approved for a redistributable commercial game without written permission.
@@ -206,13 +243,14 @@ No source enters a distributable build until license approval is recorded.
 
 ## 12. Acceptance criteria
 
-- The campaign start and information cutoff are exactly 2025-01-01.
-- Every imported factual field has a complete provenance record and checksum.
-- No post-cutoff publication is used in the initial AI/player information state unless explicitly labeled as a later scenario patch.
+- World Baseline epoch and initial Actor Knowledge as-of are each exactly 2025-01-01 00:00 UTC, but are stored as distinct semantic concepts.
+- Every imported factual field or assessment has complete provenance, source version, licence, checksum, observation period, validAt, publishedAt, knownAt where actor-scoped, confidence and lineage.
+- Later-published retrospective sources may enter World Baseline when they demonstrably describe the epoch; they must not enter initial Actor Knowledge absent a documented earlier actor access path.
+- AI decisions are generated only from actor-scoped ActorKnowledgeReadModel; no direct WorldBaseline truth access or cross-actor private-knowledge leakage.
 - The chosen boundary release is archived and reproducible.
-- The exact 196 playable-country roster is explicit and separately validated.
+- The proposed [196-country roster](country-roster-196.md) is owner-approved, explicit and separately validated.
 - Every province has stable identity, valid parentage, geometry status and topology.
 - ADM2-to-game-province transformations preserve area and reconcile population/economic allocations.
-- License audit passes for every redistributed data source.
-- Province-count and performance report covers 20k/50k/75k/100k stress cases.
+- File-level licence audit passes for every redistributed data source.
+- [Province-scale benchmark methodology](../quality/province-scale-benchmark-methodology.md) has been executed on the frozen reference hardware and covers 20k/50k/75k/100k stress cases; measured outcomes are clearly separated from projections.
 - Final province resolution is approved before large-scale content import.
