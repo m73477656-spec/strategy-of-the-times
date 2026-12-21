@@ -198,6 +198,7 @@ Supabase is optional and deferred. If later enabled, it provides identity and cl
 - [Manpower, Recruitment, Equipment and Arms Industry](personnel-and-equipment.md)
 - [Diplomacy, Treaties, Sanctions and Domestic Politics](diplomacy-and-politics.md)
 - [Country AI and Simulation Mathematics](ai-and-mathematical-models.md)
+- [Mathematical Models and Parameter Registry](mathematical-models-and-parameter-registry.md)
 - [Cross-System Contracts and Examples](system-contracts-and-examples.md)
 - [Quality Strategy and Roadmap](../quality/test-strategy-and-roadmap.md)
 
