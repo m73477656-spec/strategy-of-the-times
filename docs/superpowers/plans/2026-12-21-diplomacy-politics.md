@@ -43,7 +43,7 @@ Create `src/simulation/domain/diplomacy.ts`, `src/simulation/systems/diplomacy/r
 **Interfaces:**
 Export `updateBilateralRelation(a,b,events,tick)`; each directional record stores opinion, trust, threat, tension, dependence, compliance, recognition and expiring modifiers.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/diplomacy/relations.test.ts` for: `opinion_and_trust_change_independently`;  `modifier_expires_at_exact_tick`;  `A_to_B_differs_from_B_to_A`;  `unknown_recognition_is_not_recognized`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/diplomacy/relations.test.ts` covering: `opinion_and_trust_change_independently`, `modifier_expires_at_exact_tick`, `A_to_B_differs_from_B_to_A`, `unknown_recognition_is_not_recognized`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `src/simulation/systems/diplomacy/treaties.ts`, `alliances.ts`, `guarante
 **Interfaces:**
 Export `proposeTreaty`, `ratifyTreaty`, `evaluateTreatyObligations`, `evaluateGuaranteeTrigger`; each treaty article has effective dates and trigger scope.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/diplomacy/treaties.test.ts` for: `signed_but_unratified_treaty_not_active`;  `defensive_clause_requires_matching_trigger`;  `state_succession_uses_explicit_rule`;  `breach_emits_causal_event`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/diplomacy/treaties.test.ts` covering: `signed_but_unratified_treaty_not_active`, `defensive_clause_requires_matching_trigger`, `state_succession_uses_explicit_rule`, `breach_emits_causal_event`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `src/simulation/systems/diplomacy/sanctions.ts`, `dependence.ts`, and eco
 **Interfaces:**
 Export `applySanctionToFlows`, `calculateStrategicLeverage`; scope includes goods, routes, finance, technology, arms and entities; include leakage/substitution/enforcement.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/sanctions-trade.test.ts` for: `only_covered_flows_are_blocked`;  `alternative_supplier_capacity_is_respected`;  `sanctioning_state_pays_export_and_price_cost`;  `humanitarian_exemption_is_scoped`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/sanctions-trade.test.ts` covering: `only_covered_flows_are_blocked`, `alternative_supplier_capacity_is_respected`, `sanctioning_state_pays_export_and_price_cost`, `humanitarian_exemption_is_scoped`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/simulation/systems/diplomacy/negotiation.ts`, `peace-offers.ts`, and
 **Interfaces:**
 Export `scoreNegotiationOffer(side, offer, context)` with utility breakdown and deterministic acceptance draw; territory transfer delegates to atomic world command.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/diplomacy/negotiation.test.ts` for: `same_seed_same_offer_same_decision`;  `offer_cannot_transfer_unowned_province`;  `domestic_cost_affects_acceptance`;  `accepted_offer_applies_atomically`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/diplomacy/negotiation.test.ts` covering: `same_seed_same_offer_same_decision`, `offer_cannot_transfer_unowned_province`, `domestic_cost_affects_acceptance`, `accepted_offer_applies_atomically`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `src/simulation/systems/politics/legitimacy.ts`, `stability.ts`, `interes
 **Interfaces:**
 Export `updateLegitimacy`, `updateStability`, `evaluatePoliticalCrisis`; regime institutions and group mobilization gate outcomes.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/politics-coupling.test.ts` for: `economic_shock_changes_support_with_lag`;  `low_stability_increases_crisis_risk_not_certain_collapse`;  `group_power_and_policy_disutility_are_bounded`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/politics-coupling.test.ts` covering: `economic_shock_changes_support_with_lag`, `low_stability_increases_crisis_risk_not_certain_collapse`, `group_power_and_policy_disutility_are_bounded`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
