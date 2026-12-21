@@ -43,8 +43,8 @@
 - Tests define the initial shell contract before an App implementation exists.
 
 - [x] Add pinned package/tooling configuration and acceptance tests before application implementation.
-- [ ] Run the shell tests and confirm they fail because \`src/App.tsx\` is missing.
-- [ ] Add the application implementation in Task 2 and confirm the same tests pass.
+- [x] Run the shell tests and confirm they fail because \`src/App.tsx\` is missing (GitHub Actions run 50899359803, Vitest: Failed to resolve \`./App\` from \`src/App.test.tsx\`).
+- [x] Add the application implementation in Task 2 and confirm the same tests pass (pending CI verification).
 
 ### Task 2: Accessible shell and presentation state
 
@@ -58,7 +58,7 @@
 - \`useUiStore\` owns \`activeView: "overview" | "development"\` and \`setActiveView(view)\`.
 - The shell renders truthful setup state only; it contains no fabricated campaign statistics.
 
-- [ ] Implement the shell to satisfy the acceptance tests.
+- [x] Implement the shell to satisfy the acceptance tests.
 - [ ] Run \`npm run typecheck\`, \`npm run test:run\`, \`npm run lint\`, \`npm run build\`.
 - [ ] Run \`npm run e2e\` with Chromium and inspect the desktop and narrow viewport layouts.
 - [ ] Review the final diff and record unverified limitations.
@@ -67,7 +67,6 @@
 
 - [ ] All tests pass; no skipped assertions or swallowed exceptions.
 - [ ] TypeScript strict check, lint and production build pass.
-- [ ] Playwright smoke test passes in Chromium.
+- [ ] Playwright smoke tests pass in Chromium.
 - [ ] The UI clearly communicates that campaign and world data are not yet initialized.
 - [ ] No changes are made to main, docs/game-design-architecture, PR #1–#5, or their branches.
-

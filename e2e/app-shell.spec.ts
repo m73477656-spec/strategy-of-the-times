@@ -11,3 +11,18 @@ test("application shell reports the uninitialized campaign honestly", async ({ p
     page.getByText("Геоданные не подключены: пакет источников ещё проходит проверку.")
   ).toBeVisible();
 });
+
+test("navigation remains usable on a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const developmentButton = page.getByRole("button", {
+    name: "Состояние разработки"
+  });
+
+  await expect(developmentButton).toBeVisible();
+  await developmentButton.click();
+  await expect(
+    page.getByRole("heading", { name: "Состояние разработки" })
+  ).toBeVisible();
+});

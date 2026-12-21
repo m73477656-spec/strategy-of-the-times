@@ -6,7 +6,7 @@ on:
       - feat/react-simulation-foundation
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: quality-${{ github.ref }}
@@ -28,6 +28,21 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Commit reproducible lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json is already current"
+          else
+            git commit -m "build: lock npm dependency graph"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Verify clean reproducible install
+        run: npm ci --no-audit --no-fund
+
       - name: Run unit tests
         run: npm run test:run
 
@@ -47,12 +62,3 @@ jobs:
       - name: Browser smoke tests
         if: success()
         run: npm run e2e
-
-      - name: Preserve generated npm lockfile
-        if: always() && hashFiles('package-lock.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-lockfile
-          path: package-lock.json
-          if-no-files-found: warn
-          retention-days: 7
