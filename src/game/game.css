@@ -307,6 +307,9 @@
 .inspector-relation strong { font: 19px var(--game-mono); }
 .relation-positive { color: #8cc39b; }
 .relation-negative { color: #d1847d; }
+.inspector-actions { display: grid; gap: 6px; margin-top: 12px; }
+.take-control-button { width: 100%; padding: 10px 7px; border: 1px solid rgba(211,167,106,.45); border-radius: 5px; background: rgba(211,167,106,.12); color: var(--game-accent-bright) !important; font-size: 9px; font-weight: 750; cursor: pointer; }
+.take-control-button:hover { background: rgba(211,167,106,.2); }
 .return-country-button { width: 100%; padding: 9px 7px; border: 1px solid var(--game-border); border-radius: 5px; background: #122530; color: var(--game-accent-bright) !important; font-size: 9px; cursor: pointer; }
 .return-country-button:hover { border-color: var(--game-accent); }
 .inspector-disclaimer { margin-top: 14px; color: var(--game-subtle); font-size: 8px; line-height: 1.6; }
