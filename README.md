@@ -1,15 +1,35 @@
 # Strategy of the Times
 
-A deterministic, single-player grand-strategy simulation built around an auditable world model.
+Browser-based, single-player grand-strategy prototype. This branch turns the existing simulation and world-data foundations into the first playable campaign.
+
+## Playable in this build
+
+- 196 candidate playable actors from the 2025 campaign roster.
+- Germany is the default player country; other countries can be selected from search or the political map.
+- Political world map and interactive 3D globe.
+- Monthly time progression, pause and 1× / 2× / 4× simulation speed.
+- Deterministic monthly economy, fiscal policy, stability and basic country AI responses.
+- Player actions: adjust tax rate, invest in infrastructure, fund research, improve bilateral relations, sign trade agreements, fund military readiness and launch a social programme.
+- Country inspector, global overview and world-event feed.
+- Multiple local saves in IndexedDB with schema version 1.
+
+## Important prototype constraints
+
+The 196-country roster is a **candidate roster** and currently has `approvalStatus: proposed`. It must not be interpreted as owner-approved production data.
+
+The initial values for population, output, budget, stability, industry, research and military readiness are **synthetic game indices** generated deterministically from the campaign seed. They are not real-world GDP, population, budget or order-of-battle figures.
+
+Map geometry is the bundled Natural Earth Admin 0 Countries 1:50m GeoJSON dataset. It contains 242 generalized country/area features, is marked Public Domain in `public/data/sources.json`, and is used for strategic overview only. It is not province-level geometry and does not establish legal sovereignty, disputed ownership or control.
+
+This build is a playable systems slice, not the complete grand strategy described in the master prompt. Fronts, logistics networks, combat resolution, research trees, detailed production chains, intelligence, constitutional politics, save migrations beyond v1 and a fully independent simulation worker remain future implementation work.
 
 ## Runtime
 
 - React 19 + TypeScript strict + Vite
-- Zustand for presentation state only
-- Three.js + React Three Fiber for the map renderer
-- Pure TypeScript simulation engine, isolated from UI dependencies
-- Web Worker for simulation execution
-- IndexedDB for local campaign persistence
+- Zustand retained for presentation state foundations
+- Three.js + React Three Fiber for the globe
+- Pure TypeScript campaign simulation modules
+- IndexedDB for local saves
 - Vitest, React Testing Library, Playwright and ESLint
 
 ## Requirements
@@ -19,31 +39,26 @@ A deterministic, single-player grand-strategy simulation built around an auditab
 
 ## Development
 
-\`\`\`bash
+```bash
 npm ci
 npm run dev
-\`\`\`
+```
 
 ## Validation
 
-\`\`\`bash
+```bash
 npm run typecheck
 npm run test:run
 npm run lint
 npm run build
 npm run e2e
-\`\`\`
+```
 
-## Data integrity
+## Data and design documents
 
-The application intentionally starts without a campaign or political map. Authoritative geography will only be included after the exact source release, per-file licence, checksum, coverage and geometry validation have passed. The application does not fetch changing boundary data at runtime and does not invent missing country, economic, demographic or military values.
-
-The World Baseline epoch and actor-specific knowledge are separate models. Simulation truth is not exposed directly to the player or AI planning interfaces.
-
-## Project documentation
-
-- [Master project prompt](docs/MASTER_PROMPT_STRATEGY_OF_THE_TIMES.md)
+- [Master development prompt](docs/MASTER_PROMPT_STRATEGY_OF_THE_TIMES.md)
 - [Game design document](docs/game-design/GAME_DESIGN_DOCUMENT.md)
 - [Architecture](docs/game-design/architecture.md)
-- [Data provenance and licensing audit](docs/game-design/geodata-source-license-audit.md)
-- [Testing strategy](docs/quality/test-strategy-and-roadmap.md)
+- [Candidate roster and approval status](docs/game-design/country-roster-196.md)
+- [World data provenance](public/data/sources.json)
+- [World geometry](public/data/countries.geojson)
