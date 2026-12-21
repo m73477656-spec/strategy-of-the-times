@@ -2,7 +2,6 @@ import {
   compareSnapshotFreshness,
   parseWorkerResponse,
   WORKER_PROTOCOL_VERSION,
-  WorkerProtocolError,
   type AdvanceTicksRequest,
   type GetSnapshotRequest,
   type InitCampaignRequest,
@@ -56,6 +55,15 @@ export interface CampaignSaveRepositoryPort {
     expectedPreviousRevision: number | null
   ): Promise<SaveSummary>;
 }
+
+type WorkerRequestInput =
+  | Omit<Extract<WorkerRequest, {type:"INIT_CAMPAIGN"}>, "protocolVersion" | "requestId">
+  | Omit<Extract<WorkerRequest, {type:"SUBMIT_COMMAND"}>, "protocolVersion" | "requestId">
+  | Omit<Extract<WorkerRequest, {type:"ADVANCE_TICKS"}>, "protocolVersion" | "requestId">
+  | Omit<Extract<WorkerRequest, {type:"PAUSE"}>, "protocolVersion" | "requestId">
+  | Omit<Extract<WorkerRequest, {type:"GET_SNAPSHOT"}>, "protocolVersion" | "requestId">
+  | Omit<Extract<WorkerRequest, {type:"EXPORT_SAVE"}>, "protocolVersion" | "requestId">
+  | Omit<Extract<WorkerRequest, {type:"IMPORT_SAVE"}>, "protocolVersion" | "requestId">;
 
 export interface WorkerClientErrorOptions {
   readonly code: WorkerEngineErrorResponse["code"];
@@ -330,9 +338,7 @@ export function createWorkerClient(
   transport.addEventListener("message", handleMessage);
 
   const request = (
-    message: Omit<WorkerRequest, "protocolVersion" | "requestId"> & {
-      readonly type: WorkerRequest["type"];
-    },
+    message: WorkerRequestInput,
     prefix: string,
     options: {
       readonly onProgress?: (progress: WorkerTickProgressResponse) => void;
