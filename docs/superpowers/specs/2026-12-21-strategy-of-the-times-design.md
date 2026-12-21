@@ -153,3 +153,35 @@ Map layers: political owner, controller, claims, terrain, population, output, re
 Before implementation, approve: world hierarchy and ownership/control model; tick order and deterministic command model; formulas and units; campaign date and baseline dataset policy; province-resolution/geographic-data strategy; first end-to-end playable slice.
 
 No implementation is authorized by this draft. After design approval, create separate test-first Superpowers implementation plans per independently testable subsystem.
+
+## 16. Approved campaign epoch and data cutoff — v1.0
+
+The main campaign begins at **2025-01-01 00:00 UTC**. The initial scenario information cutoff is also **2025-01-01**. Every datum separates `validAt` (what date/period it describes) from `publishedAt` (when it became available). When 2024 annual data was not published by the cutoff, use the latest pre-cutoff observation or a documented estimate; do not backfill with later-published data without labeling it as a post-cutoff scenario revision.
+
+Historical/statistical values, documented estimates and gameplay parameters are separate non-interchangeable categories. Every value stores source, publisher, release, URL, retrieval time, license, checksum, unit, reference period, transformation, uncertainty, confidence and lineage. Derived values inherit the least factual category of their inputs; use of a gameplay coefficient makes the result gameplay-derived.
+
+## 17. Province resolution decision — v1.0
+
+Three options were evaluated: ADM1-only (~3.2k units in the current geoBoundaries development build), ADM2 global base (~49.2k units in the current build), and hybrid ADM2 plus selective game-province subdivision. The counts are scale references only. The campaign baseline must use an archived release available before 2025-01-01 and recompute its own counts.
+
+Recommended approach: hybrid. ADM2 is the global administrative spine; selectively split large urban/industrial/transport/terrain corridors when the split is defensible, topologically valid, reproducible and materially improves gameplay. Provisional benchmark envelope 50k–75k; stress-test 20k/50k/75k/100k. Do not approve the final count until source/license audit and profiling.
+
+The exact 196-entry playable roster is separate from map features and territorial entities. It requires a documented inclusion and recognition policy. A disputed or dependent territory may be a map entity without being a playable sovereign state.
+
+## 18. Revised simulation scale policy — v1.0
+
+Daily time advancement remains authoritative, but subsystem cadence varies: daily movement/combat/active logistics/occupation; weekly operational AI and selected economic reconciliation; monthly fiscal close, full demographic and sector reconciliation; quarterly slow population/health/education changes; strategic AI every 30 days or major event. Event-driven early updates are explicit. No expensive system may silently skip a required phase.
+
+Hot province state uses compact indexed arrays/typed arrays, immutable static content, dirty sets and incremental aggregates. Rendering and geometry are never part of the authoritative tick. Benchmarks cover 20k, 50k, 75k and 100k provinces with 196 countries and peace/war workloads. Existing latency targets are aspirational until reference hardware and benchmark fixtures are fixed.
+
+## 19. Design-review findings and corrections — v1.0
+
+The initial v0.1 documents contained formula ambiguities now corrected in the companion system documents:
+- Occupation/control progress must be tracked per candidate controller, not as one ambiguous province-wide scalar.
+- Travel-time multipliers must increase travel time consistently; they must not multiply speed.
+- Combat casualty equations must state which side receives losses.
+- Budget surpluses must flow to debt repayment and then treasury/reserves; they cannot disappear.
+- A production function must distinguish potential input quantities from delivered-input coverage to avoid double counting.
+- Province and country totals must reconcile through explicit ledgers and derived-value provenance.
+
+These are design corrections, not implementation claims.
