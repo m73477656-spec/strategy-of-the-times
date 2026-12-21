@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Strategy of the Times World Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "packageId",
+    "campaignEpoch",
+    "approvalStatus",
+    "approvalRequired",
+    "countryRoster",
+    "territorialRegistry",
+    "sourceManifest",
+    "geometry"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": "world-package-2025-candidate-v1"
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "campaignEpoch": {
+      "const": "2025-01-01T00:00:00.000Z"
+    },
+    "approvalStatus": {
+      "enum": [
+        "proposed",
+        "approved"
+      ]
+    },
+    "approvalRequired": {
+      "type": "boolean"
+    },
+    "countryRoster": {
+      "type": "object"
+    },
+    "territorialRegistry": {
+      "type": "object"
+    },
+    "sourceManifest": {
+      "type": "object"
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "status",
+        "artifactCount",
+        "featureCount",
+        "vertexCount",
+        "artifacts"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not-imported",
+            "candidate",
+            "validated"
+          ]
+        },
+        "artifactCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "featureCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vertexCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifacts": {
+          "type": "array"
+        }
+      }
+    },
+    "packageFingerprint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^fnv1a64:[0-9a-f]{16}$"
+    },
+    "approvalRecord": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "manifestVersion": "world-package-2025-candidate-v1",
+  "packageId": "campaign-world-2025",
+  "campaignEpoch": "2025-01-01T00:00:00.000Z",
+  "approvalStatus": "proposed",
+  "approvalRequired": true,
+  "countryRoster": {
+    "manifestPath": "src/data/manifests/campaign-2025.json",
+    "manifestVersion": "campaign-2025-candidate-v1",
+    "rosterChecksum": "fnv1a64:3c16bad59e8ee6a8",
+    "expectedPlayableCount": 196
+  },
+  "territorialRegistry": {
+    "manifestPath": "src/data/manifests/territorial-entities-2025.json",
+    "manifestVersion": "territorial-entities-2025-candidate-v1",
+    "checksum": "fnv1a64:59c4cd4cf3295754",
+    "territoryCount": 198
+  },
+  "sourceManifest": {
+    "manifestPath": "data/sources/manifest.json",
+    "manifestVersion": "source-manifest-2025-candidate-v1",
+    "checksum": "fnv1a64:7e895725356aaca4",
+    "requiredSourceIds": [
+      "geoboundaries.gbopen.gb70",
+      "natural-earth.admin-0",
+      "gadm.boundaries",
+      "openstreetmap.transport"
+    ]
+  },
+  "geometry": {
+    "status": "not-imported",
+    "artifactCount": 0,
+    "featureCount": 0,
+    "vertexCount": 0,
+    "artifacts": []
+  },
+  "packageFingerprint": null,
+  "note": "Candidate manifest only. Real geometry is not imported. Production activation remains blocked pending owner approval, exact boundary releases, per-file licence decisions, source and artifact SHA-256 checksums, topology and coverage validation, and a reproducible build."
+}
