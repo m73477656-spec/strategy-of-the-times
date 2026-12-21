@@ -81,3 +81,11 @@ A country raises conscription:
 - AI planning remains within configured benchmark budget.
 - Combat RNG consumption does not alter demographic stream results.
 - Every global invariant is checked in daily integration fixtures.
+
+## 11. Deterministic cadence and bounded decision work — v1.0
+
+Strategic AI evaluates every 30 campaign days and on major world events; operational AI evaluates weekly and daily in active theaters; tactical order execution is daily only for active formations/theaters. AI candidate sets are bounded by role, capability and current strategic context. Pathfinding, supply forecasts, threat maps and diplomacy summaries are cached with dependency versions.
+
+All 196 countries remain represented and continue to receive simulation updates even when their strategic planner is not scheduled. A sleeping planner is not a frozen country. It means its standing policies/orders continue to execute through the same simulation systems.
+
+A fixed seed must produce the same AI proposals, tie breaks and command stream. AI computation over budget reduces search depth or defers optional evaluation; it must not skip mandatory economic, military, diplomatic or invariant updates.
