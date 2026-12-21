@@ -118,7 +118,7 @@ export function WorldMap({ features, selectedIso3, onSelectCountry }: WorldMapPr
           const hovered = iso3 !== "" && iso3 === hoveredIso3;
           return (
             <path
-              key={iso3 || name}
+              key={iso3 && iso3 !== "-99" ? iso3 : name}
               d={path}
               fill={featureColor(feature, selectedIso3)}
               fillRule="evenodd"
