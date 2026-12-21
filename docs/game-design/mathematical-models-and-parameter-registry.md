@@ -238,3 +238,10 @@ Each input is normalized and each coefficient is a ruleset parameter. Morale is 
 
 SabotageProbability = clamp(BaseSabotageRate × Resistance × (1+ExternalSupport) × (1+GarrisonDeficit) × PolicyModifier, 0, 0.15 per province-day).
 A seeded event draw determines whether an incident occurs. Incident severity and target selection use separate deterministic streams. A successful incident consumes no resources unless a corresponding event is emitted and ledgered.
+
+
+## Formula epistemic boundary
+
+Authoritative simulation formulas that resolve production, movement, supply, combat, casualties, fiscal ledgers and territorial control use actual WorldState inputs. AI utility, threat assessment, diplomatic evaluation and player decision-support forecasts use only the relevant actor's ActorKnowledgeReadModel inputs, including estimates and uncertainty ranges. The same formula may therefore produce different actor forecasts from the same world truth; only the authoritative simulation phase commits actual outcomes.
+
+No formula may access hidden truth through a shared object, cache, pathfinding result, aggregate, or event payload that bypasses actor visibility. Formula inputs should declare whether they are authoritative values or actor-scoped estimates. Unknown information must be handled explicitly and must not be coerced to numeric zero. This amendment does not change any approved v1.0 coefficients, units or equations.
