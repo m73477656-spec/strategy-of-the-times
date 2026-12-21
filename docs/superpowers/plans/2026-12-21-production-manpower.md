@@ -43,7 +43,7 @@ Create `src/simulation/systems/recruitment/eligibility.ts`, `laws.ts`, and tests
 **Interfaces:**
 Export `calculateEligibleManpower(cohorts, law, exemptions)` and `calculateRecruitmentCap`; parameters include age, health, citizenship, exemptions and willingness.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/recruitment/eligibility.test.ts` for: `eligible_count_matches_cohort_formula`;  `zero_eligible_pool_blocks_intake`;  `law_cap_and_monthly_cap_are_enforced`;  `willingness_is_bounded`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/recruitment/eligibility.test.ts` covering: `eligible_count_matches_cohort_formula`, `zero_eligible_pool_blocks_intake`, `law_cap_and_monthly_cap_are_enforced`, `willingness_is_bounded`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `src/simulation/systems/recruitment/mobilization.ts`, `training.ts`, and 
 **Interfaces:**
 Export `mobilize(state, target, deadline)` and `advanceTraining(pools, capacity, resources)`; training cohorts are unavailable to combat before graduation.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/recruitment/mobilization.test.ts` for: `mobilization_is_idempotent`;  `intake_never_exceeds_training_capacity`;  `training_consumes_budget_food_equipment_and_instructor_capacity`;  `graduation_moves_people_to_reserve_or_active_once`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/recruitment/mobilization.test.ts` covering: `mobilization_is_idempotent`, `intake_never_exceeds_training_capacity`, `training_consumes_budget_food_equipment_and_instructor_capacity`, `graduation_moves_people_to_reserve_or_active_once`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `src/simulation/domain/equipment-definition.ts`, `src/simulation/systems/
 **Interfaces:**
 Define equipment model ID, category, variant, recipe, capacity-days, resource use, service dates, maintenance, compatibility and normalized combat fields.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/equipment/catalog.test.ts` for: `model_requires_stable_id_and_variant`;  `recipe_units_are_explicit`;  `unknown_count_is_not_zero`;  `gameplay_stats_are_not_historical_claims`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/equipment/catalog.test.ts` covering: `model_requires_stable_id_and_variant`, `recipe_units_are_explicit`, `unknown_count_is_not_zero`, `gameplay_stats_are_not_historical_claims`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/simulation/systems/production/lines.ts`, `stockpile.ts`, and tests.
 **Interfaces:**
 Export `advanceProductionLine`, `reserveStock`, `shipStock`, `receiveShipment`; physical location/status tracked independently from reservations.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/production/stockpile.test.ts` for: `production_consumes_recipe_inputs`;  `output_enters_stockpile_only_on_completion`;  `reserved_stock_is_not_double_allocated`;  `shipment_loss_is_explicit`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/production/stockpile.test.ts` covering: `production_consumes_recipe_inputs`, `output_enters_stockpile_only_on_completion`, `reserved_stock_is_not_double_allocated`, `shipment_loss_is_explicit`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,7 +159,7 @@ Create `src/simulation/systems/military/equipment-allocation.ts`, `maintenance.t
 **Interfaces:**
 Export `allocateEquipmentToFormation`, `advanceRepair`, `executeArmsDelivery`; unit equipment ratio counts operational delivered items only.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/equipment-pipeline.test.ts` for: `unit_never_receives_unavailable_equipment`;  `repair_consumes_parts_workshop_and_time`;  `foreign_model_requires_compatible_spares_or_conversion`;  `export_reduces_available_domestic_stock`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/equipment-pipeline.test.ts` covering: `unit_never_receives_unavailable_equipment`, `repair_consumes_parts_workshop_and_time`, `foreign_model_requires_compatible_spares_or_conversion`, `export_reduces_available_domestic_stock`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
