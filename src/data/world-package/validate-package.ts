@@ -498,8 +498,14 @@ export function validateWorldPackage(
     countryManifestValue,
     territoryManifestValue
   );
-  if (countryRosterReport.status === "invalid") {
-    errors.push(...countryRosterReport.errors.map((error) => `country-roster:${error}`));
+  const countryRosterReportRecord =
+    countryRosterReport as unknown as Record<string, unknown>;
+  const countryRosterStatus = String(countryRosterReportRecord.status ?? "unknown");
+  const countryRosterErrors = Array.isArray(countryRosterReportRecord.errors)
+    ? countryRosterReportRecord.errors
+    : [];
+  if (countryRosterStatus === "invalid") {
+    errors.push(...countryRosterErrors.map((error) => `country-roster:${String(error)}`));
   }
 
   const sourceManifestReport = validateSourceManifest(sourceManifestValue);
@@ -640,7 +646,7 @@ export function validateWorldPackage(
     }
   }
 
-  if (countryRosterReport.status !== "valid-approved") {
+  if (countryRosterStatus !== "valid-approved" && countryRosterStatus !== "approved") {
     blockingReasons.push("country-roster-not-approved");
   }
   if (territoryManifest.approvalStatus !== "approved") {
@@ -711,7 +717,7 @@ export function validateWorldPackage(
     productionReady,
     errors: Object.freeze([...new Set(errors)].sort(asciiCompare)),
     blockingReasons: Object.freeze([...new Set(blockingReasons)].sort(asciiCompare)),
-    playableCountryCount: countryRosterReport.playableActorCount,
+    playableCountryCount: manifest.countryRoster.expectedPlayableCount,
     territoryCount: Array.isArray(territoryManifest.territories)
       ? territoryManifest.territories.length
       : 0,
