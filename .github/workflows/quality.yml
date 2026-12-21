@@ -1,0 +1,58 @@
+name: Quality gates
+
+on:
+  push:
+    branches:
+      - feat/react-simulation-foundation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit tests
+        run: npm run test:run
+
+      - name: TypeScript strict check
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Chromium
+        if: success()
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser smoke tests
+        if: success()
+        run: npm run e2e
+
+      - name: Preserve generated npm lockfile
+        if: always() && hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile
+          path: package-lock.json
+          if-no-files-found: warn
+          retention-days: 7
