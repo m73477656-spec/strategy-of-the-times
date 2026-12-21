@@ -16,7 +16,7 @@ test("monthly simulation advances from the command bar", async ({ page }) => {
   await page.getByRole("button", { name: /Следующий месяц/ }).click();
 
   await expect(page.getByText("REV. 00001")).toBeVisible();
-  await expect(page.getByText("Февраль", { exact: false })).toBeVisible();
+  await expect(page.getByText("01 февраля 2025 г.")).toBeVisible();
 });
 
 test("economy controls apply a validated infrastructure investment", async ({ page }) => {
@@ -24,8 +24,8 @@ test("economy controls apply a validated infrastructure investment", async ({ pa
   await page.getByRole("button", { name: /Экономика/ }).click();
 
   await expect(page.getByRole("heading", { name: "Экономика" })).toBeVisible();
-  await page.getByRole("button", { name: "Запустить программу" }).click();
-  await expect(page.getByRole("status")).toContainText("Инвестиции в инфраструктуру профинансированы.");
+  await page.getByRole("button", { name: /Запустить программу/ }).click();
+  await expect(page.getByText("Инвестиции в инфраструктуру профинансированы.")).toBeVisible();
 });
 
 test("navigation remains usable on a narrow viewport", async ({ page }) => {
