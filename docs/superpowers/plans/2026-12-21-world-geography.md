@@ -16,10 +16,10 @@ Depends on Plan 01 for branded IDs, immutable definitions, invariants and engine
 
 ## Global Constraints
 
-- Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
+- World Baseline epoch and initial Actor Knowledge as-of are each 2025-01-01 00:00 UTC, but remain separate data models; later-published retrospective sources may refine baseline truth only.
 - Playable roster is exactly 196 only after explicit roster-manifest validation.
 - Data categories are verified, estimate and gameplay; never conflate them.
-- Every factual value has provenance, publication/reference dates, license, checksum and lineage.
+- Every factual value and actor assessment has provenance, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, confidence, licence, checksum, transformation and lineage.
 - Province resolution uses hybrid ADM2 plus approved selective subdivision; count remains a benchmark decision.
 - Engine imports no React, Zustand, Three.js, DOM, IndexedDB or Supabase.
 - All game state mutation uses validated commands and atomic deterministic ticks.
@@ -35,7 +35,7 @@ Depends on Plan 01 for branded IDs, immutable definitions, invariants and engine
 - Disputed/dependent territories must not be silently promoted to sovereign states.
 - Antimeridian, polar, holes, multipolygons and enclaves must remain valid.
 - Every split child must reconcile geometry/population/economy to its parent.
-- Source license or publication-after-cutoff must block ingestion.
+- Missing/unclear licence blocks distributable ingestion; publication after the epoch blocks initial Actor Knowledge but does not automatically block a documented retrospective fact from World Baseline.
 
 ---
 
@@ -74,9 +74,9 @@ Expected: exit code 0; no unrelated files changed.
 Create `data/sources/manifest.json`, `src/data/provenance/source-record.ts`, `scripts/validate-source-manifest.ts`, and tests.
 
 **Interfaces:**
-Define source release, valid/reference dates, publishedAt, license, checksum, publisher, retrieval time and transformation version; reject post-cutoff sources by default.
+Define source release/version, validAt, observationPeriod, publishedAt, actor-scoped knownAt, confidence, licence, checksum, publisher, retrieval time and transformation version. Permit documented later-published retrospective facts in World Baseline; exclude them from initial Actor Knowledge unless a pre-epoch actor access path is evidenced.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/data/provenance.test.ts` covering: `rejects_published_after_2025_cutoff`, `rejects_missing_license_or_checksum`, `separates_verified_estimate_gameplay`, `retains_source_lineage`.
+- [ ] **Step 1: Write failing tests** in `tests/unit/data/provenance.test.ts` covering: `allows_late_retrospective_world_baseline_but_excludes_initial_actor_knowledge`, `rejects_missing_license_or_checksum`, `separates_verified_estimate_gameplay`, `retains_source_lineage`, `requires_actor_scoped_knownAt_for_private_evidence`, `does_not_leak_actor_private_knowledge`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -192,7 +192,7 @@ Create `scripts/build-world-data.ts`, `scripts/audit-world-data.ts`, `data/build
 **Interfaces:**
 Produce canonical geometry, LODs, spatial index, adjacency and ID crosswalks; output feature counts, vertex counts, missing data and license findings.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/data/world-data-build.test.ts` covering: `build_is_reproducible`, `no_factual_field_without_provenance`, `country_province_totals_reconcile`, `audit_reports_unresolved_disputes`.
+- [ ] **Step 1: Write failing tests** in `tests/integration/data/world-data-build.test.ts` covering: `build_is_reproducible`, `no_factual_field_without_provenance`, `country_province_totals_reconcile`, `audit_reports_unresolved_disputes`, `late_published_fact_never_enters_initial_actor_knowledge`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -222,3 +222,14 @@ Expected: exit code 0; no unrelated files changed.
 - [ ] Performance is measured where this subsystem owns a budget.
 - [ ] The implementation report lists exact commands, outputs, commits and known limitations.
 
+
+
+## Mandatory contract — World Baseline and Actor Knowledge
+
+This plan inherits the approved temporal data amendment. The World Baseline is the actual state at 2025-01-01 00:00 UTC; Actor Knowledge is a separate, actor-scoped model of what each government/player could access by that instant. They must never be treated as one dataset or one publication cutoff.
+
+Every fact carries, where applicable, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, data class, source, licence, transformation method/version, uncertainty and lineage. Later-published retrospective evidence may refine World Baseline if it genuinely describes the epoch and passes provenance/licence review. It cannot seed initial Actor Knowledge unless the acquiring actor's earlier access is documented.
+
+Any AI or decision-planning interface in this plan receives only `ActorKnowledgeReadModel(actorId, asOfTick)`; it must not expose unfiltered WorldBaseline/WorldState truth or another actor's private knowledge. Unknown information stays unknown, not zero. Tests must cover retrospective baseline evidence without initial knowledge leakage, actor-to-actor access isolation, and deterministic persistence/replay of actor knowledge.
+
+References: [World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md), [country roster proposal](../../game-design/country-roster-196.md), [geodata licence audit](../../game-design/geodata-source-license-audit.md), [province-scale benchmark methodology](../../quality/province-scale-benchmark-methodology.md).
