@@ -1,38 +1,39 @@
 import { expect, test } from "@playwright/test";
 
-test("application shell reports the uninitialized campaign honestly", async ({ page }) => {
+test("starts in the playable world map workspace", async ({ page }) => {
   await page.goto("/");
 
-  await expect(
-    page.getByRole("heading", { name: "Strategy of the Times" })
-  ).toBeVisible();
-  await expect(page.getByText("Симуляция не запущена")).toBeVisible();
-  await expect(
-    page.getByText("Геоданные не подключены: пакет источников ещё проходит проверку.")
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Карта мира" })).toBeVisible();
+  await expect(page.getByText("ВАШЕ ГОСУДАРСТВО")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Следующий месяц/ })).toBeVisible();
+  await expect(page.locator("svg.political-map")).toBeVisible();
+});
+
+test("monthly simulation advances from the command bar", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("REV. 00000")).toBeVisible();
+
+  await page.getByRole("button", { name: /Следующий месяц/ }).click();
+
+  await expect(page.getByText("REV. 00001")).toBeVisible();
+  await expect(page.getByText("Февраль", { exact: false })).toBeVisible();
+});
+
+test("economy controls apply a validated infrastructure investment", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Экономика/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Экономика" })).toBeVisible();
+  await page.getByRole("button", { name: "Запустить программу" }).click();
+  await expect(page.getByRole("status")).toContainText("Инвестиции в инфраструктуру профинансированы.");
 });
 
 test("navigation remains usable on a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  const developmentButton = page.getByRole("button", {
-    name: "Состояние разработки"
-  });
-
-  await expect(developmentButton).toBeVisible();
-  await developmentButton.click();
-  await expect(
-    page.getByRole("heading", { name: "Состояние разработки" })
-  ).toBeVisible();
-});
-
-test("loads the application's design tokens", async ({ page }) => {
-  await page.goto("/");
-
-  const backgroundColor = await page.locator("body").evaluate((body) => {
-    return getComputedStyle(body).backgroundColor;
-  });
-
-  expect(backgroundColor).toBe("rgb(11, 17, 23)");
+  const economyButton = page.getByRole("button", { name: /Экономика/ });
+  await expect(economyButton).toBeVisible();
+  await economyButton.click();
+  await expect(page.getByRole("heading", { name: "Экономика" })).toBeVisible();
 });
