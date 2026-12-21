@@ -215,24 +215,26 @@ The models are intentionally aggregate. They do not claim exact macroeconomic fo
 Before implementation of each subsystem, the owning plan must add formula-specific tests and verify dimensions/units. Before balance lock, run sensitivity tests and multi-year scenarios. Formula changes affecting saved state or replay require ruleset versioning.
 
 
-## 9.2 Trust update
+## 12. Additional state-transition equations
+
+### 12.1 Trust update
 
 Trust[A,B,t+1] = clamp(Trust[A,B,t] + FulfilledCommitments - VerifiedBreachSeverity - CoercionPenalty + ReliabilitySignals, 0, 100).
 Each term is an explicitly weighted, bounded event contribution with a source event and expiry. Trust is directional and independent of opinion.
 
-## 9.3 Stability update
+### 12.2 Stability update
 
 Normalize real-income growth, unemployment gap, inflation gap, service delivery, rights protection, corruption, war pressure and institutional resilience to documented dimensionless ranges.
 StabilityDelta = wLegitimacy×LegitimacyGap + wIncome×RealIncomeGrowth - wUnemployment×UnemploymentGap - wInflation×InflationGap + wServices×ServiceDelivery + wRights×RightsProtection - wCorruption×Corruption - wWar×WarPressure + wInstitutions×InstitutionalResilience.
 Stability[t+1] = clamp(Stability[t] + StabilityDelta, 0, 100).
 All w parameters are in the political ruleset, have units of stability points per update, and are calibrated independently by regime archetype. Crisis probability is a bounded function of low stability, shock size and institutional safeguards; low stability is not a deterministic coup.
 
-## 9.4 Formation morale
+### 12.3 Formation morale
 
 Morale[t+1] = clamp(Morale[t] + kVictory×BattleOutcome - kLoss×CasualtyRatio - kSupply×(1-SupplyFulfillment) - kPay×PayArrears - kEncirclement×EncirclementPressure + kCommand×LeadershipSupport, 0, 1).
 Each input is normalized and each coefficient is a ruleset parameter. Morale is updated after battle and supply resolution; the same battle event cannot be applied twice.
 
-## 9.5 Sabotage probability
+### 12.4 Sabotage probability
 
 SabotageProbability = clamp(BaseSabotageRate × Resistance × (1+ExternalSupport) × (1+GarrisonDeficit) × PolicyModifier, 0, 0.15 per province-day).
 A seeded event draw determines whether an incident occurs. Incident severity and target selection use separate deterministic streams. A successful incident consumes no resources unless a corresponding event is emitted and ledgered.
