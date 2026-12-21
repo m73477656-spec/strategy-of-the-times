@@ -71,7 +71,7 @@ Snapshots carry campaign ID, monotonically increasing tick and revision. The cli
 
 Use a documented PRNG (e.g. xoshiro256** with explicit 64-bit state) and independent streams keyed by subsystem/entity. Avoid Math.random, wall-clock time, locale-dependent sorting and nondeterministic reduction order.
 
-Use integer minor units or fixed-point arithmetic (scale 1,000 or 10,000) for money, inventories and population fractions where practical. Geometry and visual interpolation may use IEEE floating point because they do not affect outcomes. Probability sampling uses deterministic integer thresholds.
+Use domain-specific integer representations: population is whole persons; money is integer minor units of the declared accounting currency; physical inventories use declared smallest practical commodity units; normalized ratios/probabilities use fixed-point scale 10,000 (0–10,000 represents 0–1); percentages/rates use basis points where appropriate. Conversions are explicit and tested; no implicit floating-point rounding enters authoritative state. Geometry and visual interpolation may use IEEE floating point because they do not affect outcomes. Probability sampling uses deterministic integer thresholds.
 
 Each tick runs against a working copy or staged write set. Validate invariants before commit. If a system fails, the tick is discarded and prior state/RNG remain valid.
 
