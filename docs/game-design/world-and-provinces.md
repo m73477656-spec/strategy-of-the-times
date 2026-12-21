@@ -131,3 +131,12 @@ The exact progress rate and weights are versioned gameplay parameters. A test mu
 Use the hybrid ADM2 strategy specified in [2025 World Baseline and Province Resolution](2025-world-data-and-province-resolution.md). The selected boundary release must be pre-cutoff and archived. ADM1 is a region grouping, not a universal game-province limit. A game province may be an ADM2 polygon or a documented child subdivision. Each child stores source parent, split recipe, topology checksum and aggregation weights.
 
 Strategic locations such as airfields, ports, bases, factories and bridges are initially point/node entities attached to a province; they are not automatically separate provinces. Split a province only when the split creates meaningful maneuver/control gameplay and passes geometry, population and economy reconciliation tests.
+
+
+## Information visibility and territorial knowledge
+
+Province ownership, controller, administrator, claims, resistance, population, local output, stocks and infrastructure are authoritative WorldState facts. The province inspector and map overlays must show the active player's ActorKnowledge projection, not silently reveal unobserved values from the authoritative state. Public geometry and publicly available administrative facts can be visible according to source publication; enemy garrisons, hidden units, secret installations, private stockpiles, resistance networks and undisclosed damage require an observation or intelligence rule.
+
+A territory may be legally owned by one actor, controlled by another, administered by a third, claimed by several actors, and known differently by each. Legal owner/controller/admin fields are never inferred from an actor's belief; a report changes knowledge, not territorial truth. A retrospective source may correct World Baseline, but it does not retroactively grant every actor knowledge.
+
+Acceptance: identical province truth may produce different actor map/inspector views; unknown values remain unknown; claims and reports do not mutate owner/controller; public and private visibility rules are consistent between globe, flat map, inspector and AI read model.
