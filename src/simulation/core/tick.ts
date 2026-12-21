@@ -119,9 +119,7 @@ function createReadonlyValue<T>(
 
   if (value instanceof Map) {
     const target = value as Map<unknown, unknown>;
-    let proxy: Map<unknown, unknown>;
-
-    proxy = new Proxy(target, {
+    const proxy: Map<unknown, unknown> = new Proxy(target, {
       get(map, property) {
         if (property === "set" || property === "delete" || property === "clear") {
           return (): never => readonlyMutationError(systemId, resource);
@@ -198,9 +196,7 @@ function createReadonlyValue<T>(
 
   if (value instanceof Set) {
     const target = value as Set<unknown>;
-    let proxy: Set<unknown>;
-
-    proxy = new Proxy(target, {
+    const proxy: Set<unknown> = new Proxy(target, {
       get(set, property) {
         if (property === "add" || property === "delete" || property === "clear") {
           return (): never => readonlyMutationError(systemId, resource);
@@ -263,9 +259,7 @@ function createReadonlyValue<T>(
   const target: object = Array.isArray(value)
     ? []
     : Object.create(Object.getPrototypeOf(source)) as object;
-  let proxy: object;
-
-  proxy = new Proxy(target, {
+  const proxy: object = new Proxy(target, {
     set() {
       return readonlyMutationError(systemId, resource);
     },
