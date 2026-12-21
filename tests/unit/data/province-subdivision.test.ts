@@ -131,17 +131,28 @@ describe("deterministic game province subdivision", () => {
   });
 
   it("preserves integer economic totals when creating children", () => {
-    const childProvinces = createProvinceSubdivision(parent, recipe, {
-      areaToleranceSquareKm: 0.001,
-      populationTolerancePersons: 0
-    });
+    const parentWithRemainder: ProvinceDefinition = {
+      ...parent,
+      economy: {
+        ...parent.economy,
+        grossOutputMinorUnits: 9_000_001n
+      }
+    };
+    const childProvinces = createProvinceSubdivision(
+      parentWithRemainder,
+      recipe,
+      {
+        areaToleranceSquareKm: 0.001,
+        populationTolerancePersons: 0
+      }
+    );
 
     expect(
       childProvinces.reduce(
         (sum, child) => sum + (child.economy.grossOutputMinorUnits ?? 0n),
         0n
       )
-    ).toBe(parent.economy.grossOutputMinorUnits);
+    ).toBe(parentWithRemainder.economy.grossOutputMinorUnits);
     expect(childProvinces.map((child) => child.id)).toEqual([
       deriveChildProvinceId(parentId, recipe.recipeId, "west"),
       deriveChildProvinceId(parentId, recipe.recipeId, "east")
