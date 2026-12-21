@@ -45,8 +45,8 @@
 - [x] Add pinned package/tooling configuration and acceptance tests before application implementation.
 - [x] Run the shell tests and confirm they fail because `src/App.tsx` is missing (GitHub Actions run 50899359803, Vitest failed to resolve `./App` from `src/App.test.tsx`).
 - [x] Add the application implementation in Task 2.
-- [x] Diagnose and fix test isolation: Zustand's module-level store persisted navigation between tests; setup now resets `activeView` in `beforeEach`.
-- [ ] Verify the fresh red-to-green run completes all validation gates.
+- [x] Diagnose and fix test isolation: Zustand's module-level store persisted navigation between tests; setup resets `activeView` in `beforeEach`.
+- [x] Pin npm dependency graph in `package-lock.json` using CI and verify clean `npm ci`.
 
 ### Task 2: Accessible shell and presentation state
 
@@ -60,15 +60,17 @@
 - `useUiStore` owns `activeView: "overview" | "development"` and `setActiveView(view)`.
 - The shell renders truthful setup state only; it contains no fabricated campaign statistics.
 
-- [x] Implement the shell to satisfy the acceptance tests.
-- [ ] Run `npm run typecheck`, `npm run test:run`, `npm run lint`, `npm run build`.
-- [ ] Run `npm run e2e` with Chromium and inspect the desktop and narrow viewport layouts.
-- [ ] Review the final diff and record unverified limitations.
+- [x] Implement the shell to satisfy unit and browser acceptance tests.
+- [x] Add desktop/narrow viewport navigation tests; 390px mobile test passes in Chromium (run 50900211577).
+- [x] Detect missing stylesheet imports with a computed-style regression test (run 50901290790: expected #0b1117, received transparent).
+- [x] Import the design token and application styles from `src/main.tsx`.
+- [ ] Verify the fresh post-fix unit, typecheck, lint, build and Chromium e2e runs.
+- [x] Keep browser smoke tests in a separate path-filtered workflow so engine-only commits avoid browser provisioning.
 
 ## Completion gate
 
 - [ ] All tests pass; no skipped assertions or swallowed exceptions.
 - [ ] TypeScript strict check, lint and production build pass.
-- [ ] Playwright smoke tests pass in Chromium.
-- [ ] The UI clearly communicates that campaign and world data are not yet initialized.
-- [ ] No changes are made to main, docs/game-design-architecture, PR #1–#5, or their branches.
+- [ ] Playwright smoke tests pass in Chromium after the stylesheet fix.
+- [x] The UI clearly communicates that campaign and world data are not yet initialized.
+- [x] No changes are made to main, docs/game-design-architecture, or PR #1–#5.

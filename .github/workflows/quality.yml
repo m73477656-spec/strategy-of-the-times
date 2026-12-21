@@ -55,11 +55,3 @@ jobs:
 
       - name: Production build
         run: npm run build
-
-      - name: Install Chromium
-        if: success()
-        run: npx playwright install --with-deps chromium
-
-      - name: Browser smoke tests
-        if: success()
-        run: npm run e2e
