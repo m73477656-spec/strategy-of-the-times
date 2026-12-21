@@ -1,4 +1,4 @@
-import sourceManifest from "../../data/sources/manifest.json";
+import sourceManifest from "../data/sources/manifest.json";
 import { validateSourceManifest } from "../src/data/provenance/source-record";
 
 /** Importable build gate; release tooling must fail when status is invalid. */
