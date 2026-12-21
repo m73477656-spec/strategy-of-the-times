@@ -61,7 +61,7 @@ A derived value retains links to every input and formula version. Never overwrit
 | Treaties and alliances | UN Treaty Collection, official alliance documents and government releases | Membership, obligations, treaty dates | Signature, ratification, entry into force and suspension are distinct states |
 | Conflicts and incidents | Official statements and properly licensed conflict datasets | Conflict status, control evidence, event chronology | Event datasets have coding definitions and access/licensing conditions |
 
-No single source is authoritative for every field. Resolve conflicts field-by-field with a documented precedence rule, not by choosing one universal provider.
+No single source is authoritative for every field. Resolve conflicts field-by-field with a documented precedence rule, not by choosing one universal provider. Every release must have been published on or before 2025-01-01 to enter the initial information state. For macroeconomics, use an archived IMF WEO vintage available by the cutoff (for example October 2024) and the latest World Bank WDI observations/releases available by the cutoff; later releases can be kept in a research archive but not silently imported into the start state. For population grids, use only a pre-cutoff release. A 2025-epoch GHSL/WorldPop product published after 2025-01-01 is not eligible for the initial knowledge state, even if it estimates a 2025 reference epoch.
 
 ## 4. Geographic boundary options
 
