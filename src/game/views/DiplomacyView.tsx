@@ -26,7 +26,7 @@ export function DiplomacyView({ player, target, game, onAction }: DiplomacyViewP
     <section className="command-page">
       <div className="page-intro">
         <p className="eyebrow">FOREIGN AFFAIRS</p>
-        <h1>Дипломатия</h1>
+        <h1>Международные отношения</h1>
         <p>Двусторонние отношения, переговоры и торговые соглашения между игровыми акторами.</p>
       </div>
 
