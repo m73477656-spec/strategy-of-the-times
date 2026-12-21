@@ -4,19 +4,19 @@ test("starts in the playable world map workspace", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Карта мира" })).toBeVisible();
-  await expect(page.getByText("ВАШЕ ГОСУДАРСТВО")).toBeVisible();
+  await expect(page.locator(".player-country-card__label")).toBeVisible();
   await expect(page.getByRole("button", { name: /Следующий месяц/ })).toBeVisible();
   await expect(page.locator("svg.political-map")).toBeVisible();
 });
 
 test("monthly simulation advances from the command bar", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("REV. 00000")).toBeVisible();
+  await expect(page.locator(".campaign-clock__revision")).toHaveText("REV. 00000");
 
   await page.getByRole("button", { name: /Следующий месяц/ }).click();
 
-  await expect(page.getByText("REV. 00001")).toBeVisible();
-  await expect(page.getByText("01 февраля 2025 г.")).toBeVisible();
+  await expect(page.locator(".campaign-clock__revision")).toHaveText("REV. 00001");
+  await expect(page.locator(".campaign-clock strong")).toHaveText("01 февраля 2025 г.");
 });
 
 test("economy controls apply a validated infrastructure investment", async ({ page }) => {
