@@ -174,7 +174,10 @@ function createSystemReadView<
     eventCursor: "events"
   };
 
-  return new Proxy(state, {
+  // A fresh shallow target keeps its own descriptors configurable, so the
+  // proxy may safely return guarded ReadonlyMap views even after prior phases
+  // have frozen the committed WorldState object.
+  return new Proxy({ ...state }, {
     get(target, property, receiver) {
       if (typeof property === "string") {
         const resource = resourceByProperty[property];
