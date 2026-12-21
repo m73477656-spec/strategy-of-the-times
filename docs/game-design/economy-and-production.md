@@ -91,3 +91,18 @@ Edge cases: no supplier means unmet imports; high factory count does not guarant
 - Budget identity reconciles to ledger.
 - Factory capacity cannot be double allocated.
 - Equipment enters stockpile before unit assignment.
+
+## 13. Accounting and production clarifications — v1.0
+
+The Cobb-Douglas expression computes potential output from effective capital, labor and *required* input capacity. Material and energy coverage then represent the fraction actually delivered relative to the recipe requirement. Do not use the same physical quantity twice as both a Cobb-Douglas input and a coverage multiplier. Implement either:
+- calibrated potential function over capital/labor/productivity, with materials/energy/logistics as binding coverage; or
+- a full multi-input production function with explicit constrained optimization.
+The first form is the approved initial implementation because it is easier to audit.
+
+Budget identity is corrected to preserve surplus:
+`operatingBalance = revenue - primarySpending - interest`.
+If balance > 0, repay debt by `min(debt, balance)`; residual becomes treasury/reserve accumulation. If balance < 0, draw available reserves first; the remainder is new borrowing, subject to credit/default rules. Debt, cash and reserves are separate ledgers. No surplus or deficit may disappear.
+
+A price update is applied only when market data for the commodity is valid. With no supply and positive demand, use a configured scarcity ceiling and record unmet demand; never divide by zero. With both demand and supply zero, price is unchanged.
+
+The daily stockpile ledger distinguishes physical location/status: national depot, provincial depot, in-transit, unit-held, repair, captured and reserved. Reservation is not a second physical quantity. Transfers debit source when shipped and credit destination only when received; losses in transit are explicit.
