@@ -26,3 +26,13 @@ test("navigation remains usable on a narrow viewport", async ({ page }) => {
     page.getByRole("heading", { name: "Состояние разработки" })
   ).toBeVisible();
 });
+
+test("loads the application's design tokens", async ({ page }) => {
+  await page.goto("/");
+
+  const backgroundColor = await page.locator("body").evaluate((body) => {
+    return getComputedStyle(body).backgroundColor;
+  });
+
+  expect(backgroundColor).toBe("rgb(11, 17, 23)");
+});
