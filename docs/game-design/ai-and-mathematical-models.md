@@ -6,8 +6,8 @@
 
 Every one of 196 states is active, but expensive search is tiered. AI uses same command API and constraints as player; it never directly edits ownership, stockpiles, units or treaties.
 
-1. Strategic planner: monthly or major event; goals, threat, economic priorities, alliance posture and war willingness.
-2. Operational planner: every 3-7 days; fronts, production, recruitment, trade and construction.
+1. Strategic planner: every 30 days or major event; goals, threat, economic priorities, alliance posture and war willingness.
+2. Operational planner: weekly; fronts, production, recruitment, trade and construction; daily in active theaters.
 3. Tactical executor: daily in active war; unit orders, supply priority and local defense.
 4. Reactive handler: event-driven crisis, sanctions, invasion, shortage, coup risk and treaty trigger.
 
