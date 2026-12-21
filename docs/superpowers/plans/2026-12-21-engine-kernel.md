@@ -1,100 +1,206 @@
 # Simulation Engine Kernel — Implementation Plan
 
-> Implementation is executed test-first on `feat/engine-kernel`. Each checkbox is updated only after the corresponding CI evidence is available.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the deterministic, headless TypeScript simulation kernel with commands, events, daily scheduling, RNG streams, invariants and atomic tick commits.
 
-**Architecture:** A pure TypeScript domain package owns authoritative state transitions. The engine is independent of React, Zustand, Three.js, DOM, Web Workers, IndexedDB and Supabase. Worker and UI layers adapt to engine contracts.
+**Architecture:** A pure TypeScript domain package owns all authoritative state transitions. The engine is deterministic and independent of React, Zustand, Three.js, DOM, Web Workers, IndexedDB and Supabase. Worker and UI layers will adapt to its command/snapshot contracts.
 
-**Tech Stack:** React 19, TypeScript strict, Vite, Zustand, Three.js, React Three Fiber v9, Web Workers, IndexedDB and Vitest. Domain logic is framework-independent.
+**Tech Stack:** React 19, TypeScript strict, Vite, Zustand, Three.js, React Three Fiber v9, Web Workers, IndexedDB, Vitest, React Testing Library, Playwright. Domain logic is framework-independent.
 
-## Global constraints
+**Spec:** `docs/game-design/GAME_DESIGN_DOCUMENT.md`, `docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md`, `docs/game-design/architecture.md`, and the subsystem document named by this plan.
 
-- World Baseline epoch and initial Actor Knowledge as-of are each 2025-01-01 00:00 UTC, but they are separate models.
+## Dependencies
+
+None. This is the first implementation plan and establishes the public engine contracts consumed by all later plans.
+
+## Global Constraints
+
+- World Baseline epoch and initial Actor Knowledge as-of are each 2025-01-01 00:00 UTC, but remain separate data models; later-published retrospective sources may refine baseline truth only.
 - Playable roster is exactly 196 only after explicit roster-manifest validation.
-- Verified, estimate and gameplay data classes must never be conflated.
-- Facts and actor assessments retain temporal validity, provenance, source version, confidence, licence, transformation and lineage.
+- Data categories are verified, estimate and gameplay; never conflate them.
+- Every factual value and actor assessment has provenance, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, confidence, licence, checksum, transformation and lineage.
 - Province resolution uses hybrid ADM2 plus approved selective subdivision; count remains a benchmark decision.
 - Engine imports no React, Zustand, Three.js, DOM, IndexedDB or Supabase.
-- All mutation uses validated commands and atomic deterministic ticks.
-- All random outcomes use explicit seeded PRNG streams; no `Math.random` or wall-clock game logic.
-- Population, stocks, equipment, finance and territorial ownership must reconcile.
+- All game state mutation uses validated commands and atomic deterministic ticks.
+- All random outcomes use explicit seeded PRNG streams; no Math.random or wall-clock game logic.
+- Population, stockpiles, equipment, finance and territorial ownership must reconcile.
 - Supabase is deferred; local single-player simulation and IndexedDB remain authoritative.
-- TDD: record RED, implement minimum change, run focused and full checks, inspect diff.
-- Existing PRs #1–#5, `main`, and the approved documentation branch are not modified.
+- TDD is mandatory: write test, run and observe failure, implement minimum change, rerun focused and integration tests, then commit.
+- No branch merge, PR close, or change to the five legacy feature branches without owner approval.
 
-## Review focus
+## Review Focus
 
-- Replay of the same seed/scenario/commands yields the same state hash.
-- Failed phases do not leak partial state, event cursor or RNG changes.
-- Duplicate idempotency keys cannot apply twice.
-- Stable ordering does not depend on object insertion order or locale.
-- Large state snapshots are not copied unnecessarily on every tick.
+- Replaying the same command stream after reload must produce the same state hash.
+- A failed phase must not leak partial state, event cursor or RNG changes.
+- Duplicate idempotency keys must not apply commands twice.
+- Stable iteration order must not depend on object insertion or locale.
+- Large state snapshots must not be copied unnecessarily on every tick.
 
 ---
 
-## Task 1 — Domain IDs, WorldState and fixed-point math
+### Task 1: Domain types and fixed-point math
 
-**Files:** `src/simulation/domain/ids.ts`, `src/simulation/domain/world-state.ts`, `src/simulation/math/fixed-point.ts`, fixed-point and ID unit tests.
+**Files:**
+Create `src/simulation/domain/ids.ts`, `src/simulation/domain/world-state.ts`, `src/simulation/math/fixed-point.ts`, and `tests/unit/simulation/math/fixed-point.test.ts`.
 
-- [x] Add test-first fixed-point cases for exact arithmetic, signed 64-bit overflow, half rounding, division by zero and range boundaries. RED recorded in CI run #7 (`50902305781`).
-- [x] Add test-first stable branded ID cases, including malformed and overlong identifiers. RED recorded in CI run #8 (`50902543411`).
-- [x] Implement `Fixed` using `bigint`, scale 10,000, checked signed 64-bit results and ties-away-from-zero rounding.
-- [x] Implement branded ID types and runtime ASCII ID validation (1–128 characters).
-- [x] Define typed campaign metadata and independent entity indexes in `WorldState`.
-- [x] Verify GREEN: CI run #9 (`50902954734`), 12/12 unit tests, TypeScript strict, ESLint and Vite production build all passed.
+**Interfaces:**
+Export branded IDs and `WorldState`; implement `Fixed` as integer-backed scaled value with explicit scale and checked arithmetic.
 
-## Task 2 — Seeded random streams
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/math/fixed-point.test.ts` covering: `adds_and_multiplies_without_float_drift`, `rejects_overflow`, `rounds_half_values_by_documented_rule`.
 
-**Files:** `src/simulation/core/rng.ts`, `src/simulation/domain/world-state.ts`, `tests/unit/simulation/core/rng.test.ts`.
+- [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-- [x] Add tests for same-seed sequence stability, independent forks, non-mutating advancement and JSON-safe restore. RED recorded in CI run #10 (`50903163297`): expected missing RNG module; the prior 12 tests passed.
-- [x] Implement xoshiro256** with four unsigned 64-bit `bigint` words.
-- [x] Version seed expansion as SplitMix64 v1 and deterministic child stream derivation as FNV-1a 64 v1.
-- [x] Include algorithm versions in each RNG state and preserve them in JSON-safe serialization.
-- [ ] Verify focused and full CI after implementation; do not mark complete until green.
+Run: `npx vitest run tests/unit/simulation/math/fixed-point.test.ts`  
+Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
-## Task 3 — Commands and event ledger
+- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
-**Files:** `src/simulation/core/commands.ts`, `src/simulation/core/events.ts`, tests under `tests/unit/simulation/core/`.
+- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Define discriminated `GameCommand`, `CommandResult`, `GameEvent`; `applyCommand(state, command)`; unique campaign command IDs and idempotency keys.
+Run: `npx vitest run tests/unit/simulation/math/fixed-point.test.ts`  
+Expected: PASS with no skipped assertions or swallowed errors.
 
-- [ ] Test duplicate idempotency key no-op, stable rejection codes for invalid input, and event before/after/cause records.
-- [ ] Implement command validation and append-only causality-aware event ledger.
-- [ ] Verify deterministic replay and full quality gates.
+- [ ] **Step 5: Run typecheck and inspect the diff.**
 
-## Task 4 — Daily scheduler and atomic tick
+Run: `npm run typecheck`  
+Expected: exit code 0; no unrelated files changed.
 
-**Files:** `src/simulation/core/tick.ts`, `src/simulation/core/scheduler.ts`, `src/simulation/core/invariants.ts`, integration tests.
+- [ ] **Step 6: Commit this task as one coherent change.**
 
-- [ ] Test same-seed same-commands hash, phase order, future-output isolation and full rollback of state/events/RNG on failure.
-- [ ] Implement staged writes and explicit phase read/write contracts.
-- [ ] Commit only after all invariants pass; failed ticks preserve prior state, event cursor and RNG.
-- [ ] Verify integration tests and quality gates.
+### Task 2: Seeded random streams
 
-## Task 5 — Public engine API and headless harness
+**Files:**
+Create `src/simulation/core/rng.ts` and `tests/unit/simulation/core/rng.test.ts`.
 
-**Files:** `src/simulation/index.ts`, `tests/simulation/headless-runner.ts`, engine-boundary tests.
+**Interfaces:**
+Export `createRng(seed: bigint): RngState`, `nextUint64(state): [bigint,RngState]`, and `forkRng(root, streamKey): RngState`.
 
-- [ ] Export `createCampaign`, `submitCommand`, `advanceDays`, `getSnapshot`, `hashWorldState`.
-- [ ] Run 365-day headless scenario and reject stale revisions.
-- [ ] Assert engine import graph contains no UI or platform dependencies.
-- [ ] Verify deterministic replay, serialization and quality gates.
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/rng.test.ts` covering: `same_seed_same_sequence`, `separate_streams_do_not_advance_each_other`, `serialization_round_trip_preserves_next_value`.
+
+- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+
+Run: `npx vitest run tests/unit/simulation/core/rng.test.ts`  
+Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
+
+- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+
+- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+
+Run: `npx vitest run tests/unit/simulation/core/rng.test.ts`  
+Expected: PASS with no skipped assertions or swallowed errors.
+
+- [ ] **Step 5: Run typecheck and inspect the diff.**
+
+Run: `npm run typecheck`  
+Expected: exit code 0; no unrelated files changed.
+
+- [ ] **Step 6: Commit this task as one coherent change.**
+
+### Task 3: Commands and event ledger
+
+**Files:**
+Create `src/simulation/core/commands.ts`, `src/simulation/core/events.ts`, and tests under `tests/unit/simulation/core/`.
+
+**Interfaces:**
+Define discriminated `GameCommand`, `CommandResult`, `GameEvent`; `applyCommand(state, command): CommandResult`; command IDs and idempotency keys are unique per campaign.
+
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/commands.test.ts` covering: `duplicate_idempotency_key_is_noop`, `invalid_command_returns_stable_rejection_code`, `events_record_before_after_and_cause`.
+
+- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+
+Run: `npx vitest run tests/unit/simulation/core`  
+Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
+
+- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+
+- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+
+Run: `npx vitest run tests/unit/simulation/core`  
+Expected: PASS with no skipped assertions or swallowed errors.
+
+- [ ] **Step 5: Run typecheck and inspect the diff.**
+
+Run: `npm run typecheck`  
+Expected: exit code 0; no unrelated files changed.
+
+- [ ] **Step 6: Commit this task as one coherent change.**
+
+### Task 4: Daily scheduler and atomic tick
+
+**Files:**
+Create `src/simulation/core/tick.ts`, `src/simulation/core/scheduler.ts`, `src/simulation/core/invariants.ts`, and integration tests.
+
+**Interfaces:**
+Export `advanceOneDay(state, context): TickResult`; systems declare phase/read/write sets; staged writes commit only after all invariants pass.
+
+- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/engine-kernel.test.ts` covering: `same_seed_same_commands_same_hash`, `failed_system_rolls_back_state_events_and_rng`, `systems_execute_in_declared_order`, `future_phase_output_is_not_visible_early`.
+
+- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+
+Run: `npx vitest run tests/integration/simulation/engine-kernel.test.ts`  
+Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
+
+- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+
+- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+
+Run: `npx vitest run tests/integration/simulation/engine-kernel.test.ts`  
+Expected: PASS with no skipped assertions or swallowed errors.
+
+- [ ] **Step 5: Run typecheck and inspect the diff.**
+
+Run: `npm run typecheck`  
+Expected: exit code 0; no unrelated files changed.
+
+- [ ] **Step 6: Commit this task as one coherent change.**
+
+### Task 5: Engine public API and headless harness
+
+**Files:**
+Create `src/simulation/index.ts`, `tests/simulation/headless-runner.ts`, and engine boundary tests.
+
+**Interfaces:**
+Export `createCampaign`, `submitCommand`, `advanceDays`, `getSnapshot`, `hashWorldState`; keep public API free of browser globals.
+
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/engine-boundary.test.ts` covering: `runs_365_days_headlessly`, `rejects_stale_campaign_revision`, `engine_import_graph_has_no_ui_or_platform_dependencies`.
+
+- [ ] **Step 2: Run the focused tests and verify the expected failure.**
+
+Run: `npx vitest run tests/unit/simulation/engine-boundary.test.ts && npm run typecheck`  
+Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
+
+- [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
+
+- [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
+
+Run: `npx vitest run tests/unit/simulation/engine-boundary.test.ts && npm run typecheck`  
+Expected: PASS with no skipped assertions or swallowed errors.
+
+- [ ] **Step 5: Run typecheck and inspect the diff.**
+
+Run: `npm run typecheck`  
+Expected: exit code 0; no unrelated files changed.
+
+- [ ] **Step 6: Commit this task as one coherent change.**
 
 ## Plan completion gate
 
-- [ ] All tasks have recorded RED → GREEN evidence.
-- [ ] All public interfaces match consuming plans.
-- [ ] Deterministic replay and conservation invariants pass.
+- [ ] All task tests have a recorded red→green cycle.
+- [ ] All public interfaces match the consuming plans.
+- [ ] Deterministic replay and relevant conservation invariants pass.
 - [ ] No unresolved high-severity review finding remains.
 - [ ] Performance is measured where this subsystem owns a budget.
-- [ ] Final report lists exact commands, outputs, commits and known limitations.
+- [ ] The implementation report lists exact commands, outputs, commits and known limitations.
+
+
 
 ## Mandatory contract — World Baseline and Actor Knowledge
 
-The World Baseline is actual world state at 2025-01-01 00:00 UTC. Actor Knowledge is a separate, actor-scoped model of what each government/player could access by that instant. A retrospective source published later can refine baseline truth if it describes the epoch and passes provenance/licence review, but cannot seed initial Actor Knowledge without an evidenced acquisition path.
+This plan inherits the approved temporal data amendment. The World Baseline is the actual state at 2025-01-01 00:00 UTC; Actor Knowledge is a separate, actor-scoped model of what each government/player could access by that instant. They must never be treated as one dataset or one publication cutoff.
 
-Every fact carries, where applicable, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, confidence, data class, source, licence, transformation version, uncertainty and lineage. AI and player decision-support receives only `ActorKnowledgeReadModel(actorId, asOfTick)`; never expose unfiltered WorldBaseline/WorldState truth or another actor's private knowledge. Unknown information stays unknown, not zero.
+Every fact carries, where applicable, `validAt`, `observationPeriod`, `publishedAt`, immutable `sourceVersion`, actor-scoped `knownAt`, categorical `confidence`, data class, source, licence, transformation method/version, uncertainty and lineage. Later-published retrospective evidence may refine World Baseline if it genuinely describes the epoch and passes provenance/licence review. It cannot seed initial Actor Knowledge unless the acquiring actor's earlier access is documented.
+
+Any AI or decision-planning interface in this plan receives only `ActorKnowledgeReadModel(actorId, asOfTick)`; it must not expose unfiltered WorldBaseline/WorldState truth or another actor's private knowledge. Unknown information stays unknown, not zero. Tests must cover retrospective baseline evidence without initial knowledge leakage, actor-to-actor access isolation, and deterministic persistence/replay of actor knowledge.
 
 References: [World Baseline and Province Resolution](../../game-design/2025-world-data-and-province-resolution.md), [Cross-System Contracts](../../game-design/system-contracts-and-examples.md), [AI and Mathematical Models](../../game-design/ai-and-mathematical-models.md), [country roster proposal](../../game-design/country-roster-196.md), [geodata licence audit](../../game-design/geodata-source-license-audit.md), [province-scale benchmark methodology](../../quality/province-scale-benchmark-methodology.md).

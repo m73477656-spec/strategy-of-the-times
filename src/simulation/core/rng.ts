@@ -6,7 +6,6 @@ export const RNG_FORK_ALGORITHM = "fnv1a64-stream-v1" as const;
 
 const MASK_64 = (1n << 64n) - 1n;
 const ZERO = 0n;
-const ONE = 1n;
 
 const SPLITMIX_INCREMENT = 0x9e3779b97f4a7c15n;
 const SPLITMIX_MULTIPLIER_1 = 0xbf58476d1ce4e5b9n;
@@ -111,10 +110,6 @@ export function createRng(seed: bigint): RngState {
     const [word, nextSeed] = splitMix64Next(expandedSeed);
     words.push(word);
     expandedSeed = nextSeed;
-  }
-
-  if (words.every((word) => word === ZERO)) {
-    words[0] = ONE;
   }
 
   return freezeState(words as [bigint, bigint, bigint, bigint]);
