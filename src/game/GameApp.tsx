@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   advanceMonths,
   createInitialGame,
+  selectPlayerCountry,
   type ActionResult,
   type CountryState,
   type GameState
@@ -215,7 +216,28 @@ export default function GameApp() {
   }
 
   function runAction(result: ActionResult) {
+    if (pendingRequestRef.current !== null) {
+      setNotice("Дождитесь завершения расчёта текущего месяца перед новым решением.");
+      return;
+    }
     if (result.accepted) setGame(result.state);
+    setNotice(result.message);
+  }
+
+  function handleSelectPlayerCountry(countryId: string) {
+    if (pendingRequestRef.current !== null) {
+      setNotice("Дождитесь завершения расчёта текущего месяца перед сменой государства.");
+      return;
+    }
+    const result = selectPlayerCountry(game, countryId);
+    if (!result.accepted) {
+      setNotice(result.message);
+      return;
+    }
+    setGame(result.state);
+    setSelectedCountryId(countryId);
+    setTaxDraft(result.state.countries[countryId]?.taxRate ?? 0.22);
+    setActiveView("overview");
     setNotice(result.message);
   }
 
@@ -226,6 +248,10 @@ export default function GameApp() {
   async function handleSave() {
     setSaving(true);
     try {
+      if (pendingRequestRef.current !== null) {
+        setNotice("Дождитесь завершения расчёта текущего месяца перед сохранением.");
+        return;
+      }
       await saveCampaign(game);
       const refreshed = await listCampaignSaves();
       setSaves(refreshed);
@@ -248,6 +274,10 @@ export default function GameApp() {
   }
 
   async function handleLoad(saveId: string) {
+    if (pendingRequestRef.current !== null) {
+      setNotice("Дождитесь завершения расчёта текущего месяца перед загрузкой сохранения.");
+      return;
+    }
     try {
       const loaded = await loadCampaign(saveId);
       if (!loaded) {
@@ -467,6 +497,7 @@ export default function GameApp() {
               relation={selectedRelation}
               isForeign={isForeignSelection}
               onReturn={() => setSelectedCountryId(player.id)}
+              onTakeControl={() => handleSelectPlayerCountry(selectedCountry.id)}
             />
           </section>
         )}
@@ -563,9 +594,10 @@ interface CountryInspectorProps {
   relation: number;
   isForeign: boolean;
   onReturn: () => void;
+  onTakeControl: () => void;
 }
 
-function CountryInspector({ country, player, relation, isForeign, onReturn }: CountryInspectorProps) {
+function CountryInspector({ country, player, relation, isForeign, onReturn, onTakeControl }: CountryInspectorProps) {
   return (
     <aside className="country-inspector">
       <div className="inspector-heading">
@@ -603,7 +635,16 @@ function CountryInspector({ country, player, relation, isForeign, onReturn }: Co
         </div>
       )}
 
-      {isForeign && <button className="return-country-button" type="button" onClick={onReturn}>← Вернуться к своему государству</button>}
+      {isForeign && (
+        <div className="inspector-actions">
+          <button className="take-control-button" type="button" onClick={onTakeControl}>
+            Начать кампанию за это государство
+          </button>
+          <button className="return-country-button" type="button" onClick={onReturn}>
+            ← Вернуться к своему государству
+          </button>
+        </div>
+      )}
       <div className="inspector-disclaimer">Индикаторы SIM — синтетические игровые параметры, не разведывательные данные.</div>
     </aside>
   );
