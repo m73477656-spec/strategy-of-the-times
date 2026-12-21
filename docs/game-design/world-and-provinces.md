@@ -1,6 +1,6 @@
 # World, Countries, Regions and Provinces
 
-**Status:** Design proposal v0.1
+**Status:** Version 1.0 design baseline for owner approval
 
 ## 1. Geographic hierarchy
 
