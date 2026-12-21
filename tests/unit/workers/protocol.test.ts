@@ -5,7 +5,6 @@ import {
   parseWorkerRequest,
   parseWorkerResponse,
   WorkerProtocolError,
-  type WorkerRequest,
   type WorkerSnapshot
 } from "../../../src/workers/protocol";
 
