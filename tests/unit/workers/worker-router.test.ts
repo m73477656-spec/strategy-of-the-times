@@ -247,6 +247,50 @@ describe("serialized simulation worker router", () => {
     });
   });
 
+  it("rejects a snapshot from a different actor even when it is the first snapshot", async () => {
+    const baseSession = createFakeSession();
+    const badSession: WorkerSessionPort = {
+      ...baseSession,
+      async getSnapshot() {
+        return {
+          campaignId: "campaign-1",
+          actorId: "country.usa",
+          asOfDay: 0,
+          revision: 0,
+          visibility: "actor-scoped",
+          knownFacts: []
+        };
+      }
+    };
+    const router = createWorkerMessageRouter(createFakeEngine(badSession));
+
+    await router.handle({
+      protocolVersion: 1,
+      type: "INIT_CAMPAIGN",
+      requestId: "request.init.leak",
+      scenarioId: "scenario.2025",
+      seed: "3",
+      rulesetVersion: "ruleset-v1",
+      worldBaselineVersion: "baseline-v1",
+      contentVersion: "content-v1",
+      actorId: "country.deu"
+    });
+
+    const response = await router.handle({
+      protocolVersion: 1,
+      type: "GET_SNAPSHOT",
+      requestId: "request.snapshot.leak",
+      campaignId: "campaign-1",
+      actorId: "country.deu",
+      asOfDay: 0
+    });
+
+    expect(response[0]).toMatchObject({
+      type: "ENGINE_ERROR",
+      code: "CAMPAIGN_MISMATCH"
+    });
+  });
+
   it("exports a committed save at the requested revision", async () => {
     const router = createWorkerMessageRouter(createFakeEngine(createFakeSession()));
 

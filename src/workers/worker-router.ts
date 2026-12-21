@@ -1,10 +1,10 @@
 import {
   parseWorkerRequest,
   parseWorkerResponse,
+  compareSnapshotFreshness,
   WorkerProtocolError,
   type AdvanceTicksRequest,
   type InitCampaignRequest,
-  type SnapshotFreshness,
   type SubmitCommandRequest,
   type WorkerEngineErrorResponse,
   type WorkerRequest,
@@ -149,20 +149,6 @@ function requireRevision(
   }
 }
 
-function asFreshness(
-  current: WorkerSnapshot | null,
-  incoming: WorkerSnapshot
-): SnapshotFreshness {
-  if (!current) return "accept";
-
-  if (current.campaignId !== incoming.campaignId) return "wrong-campaign";
-  if (current.actorId !== incoming.actorId) return "wrong-actor";
-  if (incoming.revision <= current.revision || incoming.asOfDay < current.asOfDay) {
-    return "stale";
-  }
-
-  return "accept";
-}
 
 export function createWorkerMessageRouter(
   engine: WorkerEnginePort
@@ -316,7 +302,16 @@ export function createWorkerMessageRouter(
             request.actorId,
             request.asOfDay
           );
-          const freshness = asFreshness(latestSnapshot, snapshot);
+          if (
+            snapshot.campaignId !== session.campaignId ||
+            snapshot.actorId !== session.actorId
+          ) {
+            throw new WorkerProtocolError(
+              "Engine returned a snapshot outside the active campaign or actor context.",
+              "CAMPAIGN_MISMATCH"
+            );
+          }
+          const freshness = compareSnapshotFreshness(latestSnapshot, snapshot);
           if (freshness === "wrong-campaign" || freshness === "wrong-actor") {
             throw new WorkerProtocolError(
               "Engine returned a snapshot outside the active campaign or actor context.",
@@ -364,6 +359,8 @@ export function createWorkerMessageRouter(
             })
           ]);
         }
+        default:
+          throw new WorkerProtocolError("Worker request type is not supported.");
       }
     } catch (error) {
       return Object.freeze([
