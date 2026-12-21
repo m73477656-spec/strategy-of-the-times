@@ -10,6 +10,10 @@
 
 **Spec:** `docs/game-design/GAME_DESIGN_DOCUMENT.md`, `docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md`, `docs/game-design/architecture.md`, and the subsystem document named by this plan.
 
+## Dependencies
+
+Depends on Plans 03–06: AI decision candidates require economy, manpower, military/logistics, diplomacy, domestic politics and their command validators.
+
 ## Global Constraints
 
 - Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
