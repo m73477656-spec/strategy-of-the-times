@@ -87,3 +87,62 @@ Release blockers: nondeterministic replay; state/stockpile/population/financial 
 ## 8. Change control
 
 Each subsystem plan references design sections, interfaces, tests and acceptance. Balance parameters are versioned. Changes to tick order, fixed-point scale, province identity or ownership semantics require decision record and migration/replay compatibility review.
+
+
+## 9. Approved dependency DAG and ten implementation plans — v1.0
+
+Implementation order is a dependency graph, not a calendar promise:
+
+```mermaid
+flowchart TD
+  P1[01 Engine Kernel] --> P2[02 World and Geography]
+  P1 --> P3[03 Population and Economy]
+  P2 --> P3
+  P3 --> P4[04 Production and Manpower]
+  P2 --> P5[05 Military and Logistics]
+  P3 --> P5
+  P4 --> P5
+  P1 --> P6[06 Diplomacy and Politics]
+  P2 --> P6
+  P3 --> P6
+  P5 --> P6
+  P3 --> P7[07 Country AI]
+  P4 --> P7
+  P5 --> P7
+  P6 --> P7
+  P1 --> P8[08 Campaign UI and Map]
+  P2 --> P8
+  P1 --> P9[09 Persistence and Saves]
+  P7 --> P10[10 Integration and Performance]
+  P8 --> P10
+  P9 --> P10
+```
+
+The ten executable plans are:
+1. [Engine Kernel](../superpowers/plans/2026-12-21-engine-kernel.md)
+2. [World and Geography](../superpowers/plans/2026-12-21-world-geography.md)
+3. [Population and Economy](../superpowers/plans/2026-12-21-population-economy.md)
+4. [Production and Manpower](../superpowers/plans/2026-12-21-production-manpower.md)
+5. [Military, Logistics and War](../superpowers/plans/2026-12-21-military-logistics-war.md)
+6. [Diplomacy and Politics](../superpowers/plans/2026-12-21-diplomacy-politics.md)
+7. [Country AI](../superpowers/plans/2026-12-21-country-ai.md)
+8. [Campaign UI and Map](../superpowers/plans/2026-12-21-campaign-ui-map.md)
+9. [Persistence and Saves](../superpowers/plans/2026-12-21-persistence-save.md)
+10. [Integration and Performance](../superpowers/plans/2026-12-21-integration-performance.md)
+
+A plan is executable only after its upstream dependency gates pass. Each task follows red→green TDD, typecheck, diff review and one coherent commit. Plans are not authorization to begin implementation before owner approval.
+
+## 10. Final project-level acceptance gates — v1.0
+
+- [ ] The exact 196-country playable roster and disputed-status policy are approved.
+- [ ] The pre-2025 boundary release, per-file licenses and checksums are archived.
+- [ ] Hybrid province split rules are reproducible; final province count is benchmarked.
+- [ ] Campaign baseline facts use the 2025-01-01 knowledge cutoff.
+- [ ] Every fact/estimate/gameplay value has the correct category and provenance.
+- [ ] Population, money, resource, equipment, movement, control and ownership invariants pass.
+- [ ] Daily/weekly/monthly/quarterly cadence is implemented without skipped mandatory systems.
+- [ ] Benchmarks include 20k/50k/75k/100k provinces and all 196 countries.
+- [ ] Browser QA covers globe and flat map, selection, overlays, context loss, keyboard and reduced motion.
+- [ ] Save/load and replay preserve deterministic state hash and RNG/event cursors.
+- [ ] All source licenses permit the intended redistribution and commercial use.
+- [ ] No critical test, provenance, migration, determinism or performance blocker is waived silently.
