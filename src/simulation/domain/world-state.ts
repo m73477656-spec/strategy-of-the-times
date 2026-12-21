@@ -19,8 +19,11 @@ export interface CampaignMetadata {
   readonly seed: bigint;
 }
 
-/** State for one deterministic RNG stream (xoshiro256** state words). */
+/** State for one versioned deterministic xoshiro256** stream. */
 export interface RngStreamState {
+  readonly algorithm: "xoshiro256**";
+  readonly seedExpansion: "splitmix64-v1";
+  readonly forkAlgorithm: "fnv1a64-stream-v1";
   readonly words: readonly [bigint, bigint, bigint, bigint];
 }
 
