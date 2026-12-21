@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   allocatePopulationByLargestRemainder,
+  createProvinceSubdivision,
   deriveChildProvinceId,
   evaluateSubdivisionNeed,
   validateProvinceSubdivision,
@@ -127,6 +128,24 @@ describe("deterministic game province subdivision", () => {
     expect(first[0]).toBe(
       deriveChildProvinceId(parentId, recipe.recipeId, "west")
     );
+  });
+
+  it("preserves integer economic totals when creating children", () => {
+    const childProvinces = createProvinceSubdivision(parent, recipe, {
+      areaToleranceSquareKm: 0.001,
+      populationTolerancePersons: 0
+    });
+
+    expect(
+      childProvinces.reduce(
+        (sum, child) => sum + (child.economy.grossOutputMinorUnits ?? 0n),
+        0n
+      )
+    ).toBe(parent.economy.grossOutputMinorUnits);
+    expect(childProvinces.map((child) => child.id)).toEqual([
+      deriveChildProvinceId(parentId, recipe.recipeId, "west"),
+      deriveChildProvinceId(parentId, recipe.recipeId, "east")
+    ]);
   });
 
   it("does not force a split solely because a strategic site exists", () => {
