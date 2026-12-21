@@ -73,6 +73,38 @@ function createEngine(): WorkerEnginePort {
   };
 }
 
+function createEngineSession(
+  overrides: Partial<WorkerSessionPort> = {}
+): WorkerSessionPort {
+  const base = {
+    campaignId: "campaign-1",
+    actorId: "country.deu",
+    revision: 0,
+    async submitCommand() {
+      return { accepted: true, revision: 1 };
+    },
+    async advanceTicks() {},
+    async pause() {},
+    async getSnapshot(actorId: string, asOfDay: number) {
+      return {
+        campaignId: "campaign-1",
+        actorId,
+        asOfDay,
+        revision: 0,
+        visibility: "actor-scoped" as const,
+        knownFacts: []
+      };
+    },
+    async exportSave() {
+      return {
+        revision: 0,
+        saveEnvelope: { format: "strategy-of-the-times-save" }
+      };
+    }
+  };
+  return { ...base, ...overrides };
+}
+
 describe("simulation worker scope adapter", () => {
   it("binds the router to message events and posts validated responses", async () => {
     const fake = createScope();
@@ -95,6 +127,71 @@ describe("simulation worker scope adapter", () => {
       expect.objectContaining({ type: "READY", protocolVersion: 1 })
     );
     expect(fake.addEventListener).toHaveBeenCalledOnce();
+  });
+
+  it("streams each committed tick before a multi-tick request finishes", async () => {
+    let finishTicks: (() => void) | undefined;
+    let signalProgress: (() => void) | undefined;
+    const progressReceived = new Promise<void>((resolve) => {
+      signalProgress = resolve;
+    });
+    const tickGate = new Promise<void>((resolve) => {
+      finishTicks = resolve;
+    });
+    const session = createEngineSession({
+      async advanceTicks(_request, onProgress) {
+        onProgress({
+          day: 1,
+          revision: 1,
+          completedTicks: 1,
+          totalTicks: 2
+        });
+        signalProgress?.();
+        await tickGate;
+      }
+    });
+    const fake = createScope();
+    const attached = attachSimulationWorker(fake.scope, {
+      async createCampaign() {
+        return session;
+      },
+      async restoreCampaign() {
+        return session;
+      }
+    });
+
+    await attached.handleMessage({
+      protocolVersion: 1,
+      type: "INIT_CAMPAIGN",
+      requestId: "request.init.stream",
+      scenarioId: "scenario.2025",
+      seed: "3",
+      rulesetVersion: "ruleset-v1",
+      worldBaselineVersion: "baseline-v1",
+      contentVersion: "content-v1",
+      actorId: "country.deu"
+    });
+
+    const advancing = attached.handleMessage({
+      protocolVersion: 1,
+      type: "ADVANCE_TICKS",
+      requestId: "request.advance.stream",
+      campaignId: "campaign-1",
+      expectedRevision: 0,
+      ticks: 2
+    });
+
+    await progressReceived;
+    expect(fake.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "TICK_PROGRESS",
+        completedTicks: 1,
+        totalTicks: 2
+      })
+    );
+
+    finishTicks?.();
+    await advancing;
   });
 
   it("removes its event listener when disposed", () => {
