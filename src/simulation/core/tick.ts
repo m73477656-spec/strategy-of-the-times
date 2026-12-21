@@ -60,19 +60,256 @@ export class SimulationSystemExecutionError extends Error {
 }
 
 function freezeEntity<T>(value: T): T {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    Object.isFrozen(value)
-  ) {
+  if (typeof value !== "object" || value === null) {
     return value;
   }
 
-  for (const child of Object.values(value as Record<string, unknown>)) {
-    freezeEntity(child);
+  if (value instanceof Map) {
+    for (const [key, entryValue] of value) {
+      freezeEntity(key);
+      freezeEntity(entryValue);
+    }
+    return Object.isFrozen(value) ? value : Object.freeze(value);
   }
 
-  return Object.freeze(value);
+  if (value instanceof Set) {
+    for (const entryValue of value) {
+      freezeEntity(entryValue);
+    }
+    return Object.isFrozen(value) ? value : Object.freeze(value);
+  }
+
+  for (const key of Reflect.ownKeys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (descriptor && "value" in descriptor) {
+      freezeEntity(descriptor.value);
+    }
+  }
+
+  return Object.isFrozen(value) ? value : Object.freeze(value);
+}
+
+function readonlyMutationError(systemId: string, resource: StateResource): never {
+  throw new Error(
+    `System ${systemId} attempted to mutate read-only resource "${resource}".`
+  );
+}
+
+/**
+ * Returns a deeply read-only view over entity data. Plain objects and arrays
+ * are copied into proxy targets, so frozen source objects do not violate Proxy
+ * invariants when nested values are wrapped. Map/Set accessors are bound to
+ * their internal targets while all values are recursively wrapped.
+ */
+function createReadonlyValue<T>(
+  value: T,
+  systemId: string,
+  resource: StateResource,
+  cache: WeakMap<object, unknown> = new WeakMap<object, unknown>()
+): T {
+  if (typeof value !== "object" || value === null) {
+    return value;
+  }
+
+  const source = value as object;
+  const cached = cache.get(source);
+  if (cached !== undefined) {
+    return cached as T;
+  }
+
+  if (value instanceof Map) {
+    const target = value as Map<unknown, unknown>;
+    let proxy: Map<unknown, unknown>;
+
+    proxy = new Proxy(target, {
+      get(map, property) {
+        if (property === "set" || property === "delete" || property === "clear") {
+          return (): never => readonlyMutationError(systemId, resource);
+        }
+
+        if (property === "get") {
+          return (key: unknown): unknown =>
+            createReadonlyValue(map.get(key), systemId, resource, cache);
+        }
+
+        if (property === "entries" || property === Symbol.iterator) {
+          return function* (): IterableIterator<[unknown, unknown]> {
+            for (const [key, entryValue] of map.entries()) {
+              yield [
+                createReadonlyValue(key, systemId, resource, cache),
+                createReadonlyValue(entryValue, systemId, resource, cache)
+              ];
+            }
+          };
+        }
+
+        if (property === "keys") {
+          return function* (): IterableIterator<unknown> {
+            for (const key of map.keys()) {
+              yield createReadonlyValue(key, systemId, resource, cache);
+            }
+          };
+        }
+
+        if (property === "values") {
+          return function* (): IterableIterator<unknown> {
+            for (const entryValue of map.values()) {
+              yield createReadonlyValue(entryValue, systemId, resource, cache);
+            }
+          };
+        }
+
+        if (property === "forEach") {
+          return (
+            callback: (entryValue: unknown, key: unknown, map: ReadonlyMap<unknown, unknown>) => void,
+            thisArg?: unknown
+          ): void => {
+            map.forEach((entryValue, key) => {
+              callback.call(
+                thisArg,
+                createReadonlyValue(entryValue, systemId, resource, cache),
+                createReadonlyValue(key, systemId, resource, cache),
+                proxy
+              );
+            });
+          };
+        }
+
+        const member = Reflect.get(map, property, map);
+        return typeof member === "function" ? member.bind(map) : member;
+      },
+      set() {
+        return readonlyMutationError(systemId, resource);
+      },
+      deleteProperty() {
+        return readonlyMutationError(systemId, resource);
+      },
+      defineProperty() {
+        return readonlyMutationError(systemId, resource);
+      },
+      setPrototypeOf() {
+        return readonlyMutationError(systemId, resource);
+      }
+    });
+
+    cache.set(source, proxy);
+    return proxy as T;
+  }
+
+  if (value instanceof Set) {
+    const target = value as Set<unknown>;
+    let proxy: Set<unknown>;
+
+    proxy = new Proxy(target, {
+      get(set, property) {
+        if (property === "add" || property === "delete" || property === "clear") {
+          return (): never => readonlyMutationError(systemId, resource);
+        }
+
+        if (
+          property === "values" ||
+          property === "keys" ||
+          property === Symbol.iterator
+        ) {
+          return function* (): IterableIterator<unknown> {
+            for (const entryValue of set.values()) {
+              yield createReadonlyValue(entryValue, systemId, resource, cache);
+            }
+          };
+        }
+
+        if (property === "entries") {
+          return function* (): IterableIterator<[unknown, unknown]> {
+            for (const entryValue of set.values()) {
+              const wrapped = createReadonlyValue(entryValue, systemId, resource, cache);
+              yield [wrapped, wrapped];
+            }
+          };
+        }
+
+        if (property === "forEach") {
+          return (
+            callback: (entryValue: unknown, key: unknown, set: ReadonlySet<unknown>) => void,
+            thisArg?: unknown
+          ): void => {
+            set.forEach((entryValue) => {
+              const wrapped = createReadonlyValue(entryValue, systemId, resource, cache);
+              callback.call(thisArg, wrapped, wrapped, proxy);
+            });
+          };
+        }
+
+        const member = Reflect.get(set, property, set);
+        return typeof member === "function" ? member.bind(set) : member;
+      },
+      set() {
+        return readonlyMutationError(systemId, resource);
+      },
+      deleteProperty() {
+        return readonlyMutationError(systemId, resource);
+      },
+      defineProperty() {
+        return readonlyMutationError(systemId, resource);
+      },
+      setPrototypeOf() {
+        return readonlyMutationError(systemId, resource);
+      }
+    });
+
+    cache.set(source, proxy);
+    return proxy as T;
+  }
+
+  const target: object = Array.isArray(value)
+    ? []
+    : Object.create(Object.getPrototypeOf(source)) as object;
+  let proxy: object;
+
+  proxy = new Proxy(target, {
+    set() {
+      return readonlyMutationError(systemId, resource);
+    },
+    deleteProperty() {
+      return readonlyMutationError(systemId, resource);
+    },
+    defineProperty() {
+      return readonlyMutationError(systemId, resource);
+    },
+    setPrototypeOf() {
+      return readonlyMutationError(systemId, resource);
+    }
+  });
+
+  cache.set(source, proxy);
+
+  for (const key of Reflect.ownKeys(source)) {
+    if (Array.isArray(value) && key === "length") {
+      continue;
+    }
+
+    const descriptor = Object.getOwnPropertyDescriptor(source, key);
+    if (!descriptor) {
+      continue;
+    }
+
+    const childValue =
+      "value" in descriptor
+        ? descriptor.value
+        : Reflect.get(source, key, source);
+
+    Object.defineProperty(target, key, {
+      configurable: true,
+      enumerable: descriptor.enumerable,
+      writable: true,
+      value: createReadonlyValue(childValue, systemId, resource, cache)
+    });
+  }
+
+  if (Array.isArray(value)) {
+    (target as unknown[]).length = value.length;
+  }
+
+  return proxy as T;
 }
 
 function assertPermission(
@@ -105,17 +342,37 @@ function createReadonlyMapView<K, V>(
   systemId: string,
   resource: StateResource
 ): ReadonlyMap<K, V> {
-  const proxy: ReadonlyMap<K, V> = new Proxy(source as Map<K, V>, {
+  const cache = new WeakMap<object, unknown>();
+  const wrap = (value: V): V =>
+    createReadonlyValue(value, systemId, resource, cache);
+  let proxy: ReadonlyMap<K, V>;
+
+  proxy = new Proxy(source as Map<K, V>, {
     get(target, property) {
-      if (
-        property === "set" ||
-        property === "delete" ||
-        property === "clear"
-      ) {
-        return (): never => {
-          throw new Error(
-            `System ${systemId} attempted to mutate read-only resource "${resource}".`
-          );
+      if (property === "set" || property === "delete" || property === "clear") {
+        return (): never => readonlyMutationError(systemId, resource);
+      }
+
+      if (property === "get") {
+        return (key: K): V | undefined => {
+          const value = target.get(key);
+          return value === undefined ? undefined : wrap(value);
+        };
+      }
+
+      if (property === "entries" || property === Symbol.iterator) {
+        return function* (): IterableIterator<[K, V]> {
+          for (const [key, value] of target.entries()) {
+            yield [key, wrap(value)];
+          }
+        };
+      }
+
+      if (property === "values") {
+        return function* (): IterableIterator<V> {
+          for (const value of target.values()) {
+            yield wrap(value);
+          }
         };
       }
 
@@ -125,13 +382,22 @@ function createReadonlyMapView<K, V>(
           thisArg?: unknown
         ): void => {
           target.forEach((value, key) =>
-            callback.call(thisArg, value, key, proxy)
+            callback.call(thisArg, wrap(value), key, proxy)
           );
         };
       }
 
-      const value = Reflect.get(target, property, target);
-      return typeof value === "function" ? value.bind(target) : value;
+      const member = Reflect.get(target, property, target);
+      return typeof member === "function" ? member.bind(target) : member;
+    },
+    set() {
+      return readonlyMutationError(systemId, resource);
+    },
+    deleteProperty() {
+      return readonlyMutationError(systemId, resource);
+    },
+    defineProperty() {
+      return readonlyMutationError(systemId, resource);
     }
   });
 
