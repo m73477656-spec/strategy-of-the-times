@@ -10,7 +10,7 @@ Each country has households, firms, government and external sector. Output is co
 
 Initial potential daily output:
 Y* = A × K^alpha × L^beta.
-K=effective capital, L=effective labor, A=total factor productivity. Initial alpha=0.30 and beta=0.35 are gameplay parameters; sector-specific calibration is stored in the ruleset.
+K=effective capital, L=effective labor, A=total factor productivity. Initial alpha=0.30 and beta=0.70 are gameplay parameters; sector-specific calibration is stored in the ruleset.
 
 Actual output:
 Y = Y* × min(1, materialCoverage, energyCoverage, laborCoverage, logisticsCoverage) × utilization.
