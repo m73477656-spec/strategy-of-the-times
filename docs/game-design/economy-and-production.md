@@ -8,13 +8,13 @@ Each country has households, firms, government and external sector. Output is co
 
 ## 2. Production function
 
-Potential daily output:
-Y* = A × K^alpha × L^beta × M^gamma × E^delta.
-K=effective capital, L=effective labor, M=intermediate materials, E=energy; default alpha=.30, beta=.35, gamma=.20, delta=.15. A is total factor productivity.
+Initial potential daily output:
+Y* = A × K^alpha × L^beta.
+K=effective capital, L=effective labor, A=total factor productivity. Initial alpha=0.30 and beta=0.35 are gameplay parameters; sector-specific calibration is stored in the ruleset.
 
 Actual output:
 Y = Y* × min(1, materialCoverage, energyCoverage, laborCoverage, logisticsCoverage) × utilization.
-Coverage is delivered/required input, capped at 1. If an essential input is zero, output is zero. No production system creates resources from nothing.
+Coverage is delivered/required recipe input, capped at 1. Materials and energy are constraints here, not also counted as independent Cobb-Douglas input quantities. If an essential input is zero, output is zero. This avoids double-counting the same physical input.
 
 ## 3. Prices, trade and supply
 
@@ -30,7 +30,9 @@ Trade contract fields: quantity, price formula, duration, delivery route, paymen
 
 Revenue: income/payroll, consumption, corporate/profit, royalties, tariffs, state dividends and borrowing. Spending: administration, healthcare, education, infrastructure, defense, interest, subsidies, transfers and occupation.
 
-Daily balance = revenue - primary spending - interest. Debt(t+1) = max(0, debt(t)-max(balance,0)) + max(-balance,0).
+operatingBalance = revenue - primary spending - interest.
+If operatingBalance > 0: repay debt by min(debt, operatingBalance); residual surplus increases treasury/reserves.
+If operatingBalance < 0: draw available reserves first; any residual deficit becomes new borrowing or an explicit default/restructuring event. Debt, cash and reserves are separate ledgers. No surplus or deficit disappears.
 
 Annual interest rate = baseRate + riskSpread. Initial risk spread:
 riskSpread = clamp(0.01 + 0.025*max(0,debtToGDP-0.60) + 0.02*defaultRisk - 0.01*credibility, 0, 0.25).
