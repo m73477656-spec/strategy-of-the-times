@@ -205,7 +205,7 @@ The UI includes:
 - Country search, province search, filters, bookmarks and history.
 - Map modes for owner, controller, claims, terrain, population, economy, resources, infrastructure, supply, fronts, air/naval reach and diplomacy.
 - Country dashboards for economy, budget, population, politics, diplomacy, military, industry, trade and technology.
-- Province inspector with owner/controller/administrator, population, terrain, infrastructure, output, resources, resistance, supply, strategic value and provenance.
+- Province inspector with owner/controller/administrator, population, terrain, infrastructure, output, resources, resistance, supply, strategic value and provenance, filtered to the active player's ActorKnowledge; unobserved data is shown as unknown/estimated, not actual truth.
 - Order-of-battle, front planner, supply graph, battle report, production queue, stockpile, treaty browser and negotiation panels.
 - Event log, causal breakdowns, alerts and source/confidence indicators.
 - Keyboard navigation, focus visibility, reduced motion, accessible contrast and WebGL recovery.
@@ -225,6 +225,7 @@ Supabase is optional and deferred. If later enabled, it provides identity and cl
 - Province ownership/control invariants and atomic peace transfers.
 - No unauthorized movement; supply respects route/source capacity.
 - AI uses same command validators as player.
+- AI and player-facing snapshots cannot read unobserved WorldBaseline/WorldState values or another actor's private reports.
 - Historical values have complete provenance; estimates and gameplay parameters are never mislabeled.
 - Geometry passes topology, dateline, polar, hole and picking validation.
 - Save/load preserves state hash and pending commands.
@@ -242,6 +243,7 @@ Supabase is optional and deferred. If later enabled, it provides identity and cl
 - [Manpower, Recruitment, Equipment and Arms Industry](personnel-and-equipment.md)
 - [Diplomacy, Treaties, Sanctions and Domestic Politics](diplomacy-and-politics.md)
 - [Country AI and Simulation Mathematics](ai-and-mathematical-models.md)
+- [Mathematical Models and Parameter Registry](mathematical-models-and-parameter-registry.md)
 - [Mathematical Models and Parameter Registry](mathematical-models-and-parameter-registry.md)
 - [Cross-System Contracts and Examples](system-contracts-and-examples.md)
 - [Quality Strategy and Roadmap](../quality/test-strategy-and-roadmap.md)
