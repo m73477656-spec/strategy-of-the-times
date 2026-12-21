@@ -5,6 +5,8 @@
 **Result:** Architecture/GDD can proceed to owner approval as a design baseline. It is not yet a production-ready historical data package.  
 **Code status:** No game code, dependencies, Supabase schema or app configuration changed.
 
+**Historical-review note (v1.1):** This document records the v1.0 review state. Its DR-09 reference to a single 2025 information cutoff is superseded by the mandatory two-model rule in [design-review-v1.1.md](design-review-v1.1.md): retrospective sources may reconstruct World Baseline, but do not automatically enter actor-specific initial knowledge. In case of conflict, use the v1.1 review and current GDD/specification.
+
 ## 1. Review scope
 
 Reviewed:
