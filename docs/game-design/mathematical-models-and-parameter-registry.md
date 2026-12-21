@@ -44,7 +44,7 @@ Each share is normalized [0,1]. Eligible is bounded by the source cohort populat
 
 ### 3.4 Recruitment intake
 
-Intake[t] = min(EligibleRemaining, LawMonthlyCap / DaysInMonth, TrainingCapacity, EquipmentTrainingSlots, VoluntaryOrConscriptionWillingness).
+WillingnessCapacity = EligibleRemaining × Willingness. Intake[t] = min(EligibleRemaining, MonthlyCapRemaining / DaysRemainingInMonth, TrainingCapacity, EquipmentTrainingSlots, WillingnessCapacity). All terms are persons per day; monthly cap remainder is decremented exactly once per intake.
 Use an exact monthly cap ledger, not a floating division reset every day. Recruits enter training, not deployable strength. Graduation occurs only after role-specific training duration and required instructor/equipment consumption.
 
 ### 3.5 Labor availability
