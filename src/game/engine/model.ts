@@ -349,6 +349,30 @@ function accept(state: GameState, message: string): ActionResult {
   return { accepted: true, state, message };
 }
 
+export function selectPlayerCountry(
+  source: GameState,
+  targetCountryId: string
+): ActionResult {
+  const target = source.countries[targetCountryId];
+  if (!target) return reject(source, "Выбранное государство отсутствует в кандидатном игровом реестре.");
+  if (target.id === source.playerCountryId) return reject(source, "Это государство уже находится под управлением игрока.");
+
+  const next: GameState = {
+    ...source,
+    revision: source.revision + 1,
+    playerCountryId: target.id
+  };
+  return accept(
+    addEvent(
+      next,
+      "system",
+      "Выбрано государство игрока",
+      `Игрок начал кампанию за государство «${target.displayName}».`
+    ),
+    `Теперь вы управляете государством «${target.displayName}».`
+  );
+}
+
 export function setPlayerTaxRate(source: GameState, rate: number): ActionResult {
   if (!Number.isFinite(rate) || rate < 0.05 || rate > 0.55) {
     return reject(source, "Налоговая ставка должна находиться в диапазоне от 5% до 55%.");
