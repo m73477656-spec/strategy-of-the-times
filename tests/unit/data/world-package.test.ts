@@ -98,6 +98,46 @@ describe("reproducible 2025 world package", () => {
     expect(fingerprint).toMatch(/^fnv1a64:[0-9a-f]{16}$/);
   });
 
+  it("binds each submanifest to its exact repository path", () => {
+    const mismatched: WorldPackageManifest = {
+      ...worldPackageManifest,
+      territorialRegistry: {
+        ...worldPackageManifest.territorialRegistry,
+        manifestPath: "data/unrelated/territorial-entities.json"
+      }
+    };
+
+    const report = validateWorldPackage(
+      mismatched,
+      countryManifest,
+      territoryManifest,
+      sourceManifest
+    );
+
+    expect(report.status).toBe("invalid");
+    expect(report.errors).toContain("territorial-registry-path-mismatch");
+  });
+
+  it("computes a stable package fingerprint independent of object key insertion order", () => {
+    const reordered = {
+      geometry: worldPackageManifest.geometry,
+      sourceManifest: worldPackageManifest.sourceManifest,
+      territorialRegistry: worldPackageManifest.territorialRegistry,
+      countryRoster: worldPackageManifest.countryRoster,
+      approvalRequired: worldPackageManifest.approvalRequired,
+      approvalStatus: worldPackageManifest.approvalStatus,
+      campaignEpoch: worldPackageManifest.campaignEpoch,
+      packageId: worldPackageManifest.packageId,
+      manifestVersion: worldPackageManifest.manifestVersion,
+      note: worldPackageManifest.note,
+      packageFingerprint: worldPackageManifest.packageFingerprint
+    } as WorldPackageManifest;
+
+    expect(calculateWorldPackageFingerprint(reordered)).toBe(
+      calculateWorldPackageFingerprint(worldPackageManifest)
+    );
+  });
+
   it("keeps artifact counts, feature counts and source lineage explicit", () => {
     const report = validateWorldPackage(
       worldPackageManifest,
