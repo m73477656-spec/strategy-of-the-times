@@ -540,7 +540,7 @@ export function validateGeometry(value: unknown): GeometryValidationResult {
         code: "invalid-geometry-type",
         path: "",
         message: error instanceof Error ? error.message : String(error)
-      }])
+      } satisfies GeometryValidationError])
     });
   }
 
