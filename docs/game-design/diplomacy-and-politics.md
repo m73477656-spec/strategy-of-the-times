@@ -76,3 +76,9 @@ Acceptance:
 - Alliances distinguish defensive and offensive wars.
 - Broken guarantee changes trust/credibility and emits history event.
 - AI negotiation is deterministic for fixed seed and utility inputs.
+
+## 11. Campaign-start diplomatic baseline — v1.0
+
+The scenario stores dated membership/obligation records for alliances, treaties and international organizations as they stood on 2025-01-01. Signature, ratification, entry into force, suspension, withdrawal notice and termination are separate treaty states. A later source publication may document an earlier fact only if the campaign information policy explicitly allows a retrospective correction; otherwise it is excluded from the start knowledge state.
+
+Recognition is directional: `recognition[A][B]` may differ from `recognition[B][A]`. Territory recognition and government recognition are separate records. The 196 playable-state roster does not force all actors to share one recognition policy.
