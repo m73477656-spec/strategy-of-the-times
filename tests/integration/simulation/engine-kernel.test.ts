@@ -225,7 +225,8 @@ describe("deterministic daily simulation tick", () => {
             throw new Error("Missing test country.");
           }
 
-          expect(country.logisticsReady).toBe(true);
+          expect(country.diplomacyReady).toBe(true);
+          expect(country.logisticsReady).toBeUndefined();
           context.writer.setCountryState(countryId, {
             ...country,
             combatPrepared: true
@@ -244,8 +245,7 @@ describe("deterministic daily simulation tick", () => {
             throw new Error("Missing test country.");
           }
 
-          expect(country.diplomacyReady).toBe(true);
-          expect(country.combatPrepared).toBeUndefined();
+          expect(country.combatPrepared).toBe(true);
           context.writer.setCountryState(countryId, {
             ...country,
             logisticsReady: true
@@ -264,6 +264,7 @@ describe("deterministic daily simulation tick", () => {
             throw new Error("Missing test country.");
           }
 
+          expect(country.combatPrepared).toBeUndefined();
           expect(country.logisticsReady).toBeUndefined();
           context.writer.setCountryState(countryId, {
             ...country,
@@ -284,6 +285,34 @@ describe("deterministic daily simulation tick", () => {
       logisticsReady: true,
       combatPrepared: true
     });
+  });
+
+  it("rejects undeclared resource reads and writes", () => {
+    const undeclaredRead = createSystem({
+      id: "economy.undeclared-read",
+      phase: "stockout-price-response",
+      run: (state) => {
+        void state.countries.size;
+      }
+    });
+
+    expect(() =>
+      advanceOneDay(createWorld(), createEventLedger(campaignId), [undeclaredRead])
+    ).toThrow(/undeclared read/);
+
+    const undeclaredWrite = createSystem({
+      id: "economy.undeclared-write",
+      phase: "stockout-price-response",
+      run: (_state, context) => {
+        context.writer.setCountryState(countryId, {
+          taxRateBasisPoints: 4_000
+        });
+      }
+    });
+
+    expect(() =>
+      advanceOneDay(createWorld(), createEventLedger(campaignId), [undeclaredWrite])
+    ).toThrow(/undeclared write/);
   });
 
   it("runs monthly systems on the last day of the Gregorian month", () => {
