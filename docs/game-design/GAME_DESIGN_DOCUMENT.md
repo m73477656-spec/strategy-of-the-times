@@ -6,7 +6,7 @@
 **Initial Actor Knowledge as-of:** 2025-01-01 00:00 UTC  
 **Playable roster:** 196 states (explicit roster manifest is a content gate)  
 **Province model:** hybrid ADM2 + selective gameplay subdivision  
-**Status:** Proposed final design baseline for owner approval; implementation remains blocked.
+**Status:** Owner-approved v1.0 project baseline; v1.1 documentation amendments applied; implementation remains blocked pending three owner approval gates and a separate start-development command.
 
 ## 1. Game definition
 
@@ -256,8 +256,7 @@ Before implementation begins, the owner approves:
 1. Owner approval of the proposed 196-entry political roster and special-entity policy.
 2. File-by-file gb70 source identity, coverage, geometry and commercial redistribution licence audit (or selection of a licensed alternative).
 3. Reproducible 20k/50k/75k/100k province benchmark, followed by approval of the smallest gameplay-sufficient province count.
-4. Approval of the World Baseline / Actor Knowledge separation and its no-leak tests.
-4. Baseline data manifests and uncertainty policy.
+4. Baseline data manifests and uncertainty policy, enforcing the mandatory World Baseline / Actor Knowledge separation and no-leak tests.
 5. Formula parameter ranges and initial ruleset.
 6. Reference hardware and performance budgets.
 7. Ten implementation plans and their dependency DAG.
