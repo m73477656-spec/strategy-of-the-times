@@ -10,6 +10,10 @@
 
 **Spec:** `docs/game-design/GAME_DESIGN_DOCUMENT.md`, `docs/superpowers/specs/2026-12-21-strategy-of-the-times-design.md`, `docs/game-design/architecture.md`, and the subsystem document named by this plan.
 
+## Dependencies
+
+None. This is the first implementation plan and establishes the public engine contracts consumed by all later plans.
+
 ## Global Constraints
 
 - Campaign start and initial knowledge cutoff are 2025-01-01 00:00 UTC.
