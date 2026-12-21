@@ -43,7 +43,7 @@ Create `src/simulation/domain/ids.ts`, `src/simulation/domain/world-state.ts`, `
 **Interfaces:**
 Export branded IDs and `WorldState`; implement `Fixed` as integer-backed scaled value with explicit scale and checked arithmetic.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/math/fixed-point.test.ts` for: `adds_and_multiplies_without_float_drift`;  `rejects_overflow`;  `rounds_half_values_by_documented_rule`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/math/fixed-point.test.ts` covering: `adds_and_multiplies_without_float_drift`, `rejects_overflow`, `rounds_half_values_by_documented_rule`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -72,7 +72,7 @@ Create `src/simulation/core/rng.ts` and `tests/unit/simulation/core/rng.test.ts`
 **Interfaces:**
 Export `createRng(seed: bigint): RngState`, `nextUint64(state): [bigint,RngState]`, and `forkRng(root, streamKey): RngState`.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/rng.test.ts` for: `same_seed_same_sequence`;  `separate_streams_do_not_advance_each_other`;  `serialization_round_trip_preserves_next_value`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/rng.test.ts` covering: `same_seed_same_sequence`, `separate_streams_do_not_advance_each_other`, `serialization_round_trip_preserves_next_value`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -101,7 +101,7 @@ Create `src/simulation/core/commands.ts`, `src/simulation/core/events.ts`, and t
 **Interfaces:**
 Define discriminated `GameCommand`, `CommandResult`, `GameEvent`; `applyCommand(state, command): CommandResult`; command IDs and idempotency keys are unique per campaign.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/commands.test.ts` for: `duplicate_idempotency_key_is_noop`;  `invalid_command_returns_stable_rejection_code`;  `events_record_before_after_and_cause`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/core/commands.test.ts` covering: `duplicate_idempotency_key_is_noop`, `invalid_command_returns_stable_rejection_code`, `events_record_before_after_and_cause`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -130,7 +130,7 @@ Create `src/simulation/core/tick.ts`, `src/simulation/core/scheduler.ts`, `src/s
 **Interfaces:**
 Export `advanceOneDay(state, context): TickResult`; systems declare phase/read/write sets; staged writes commit only after all invariants pass.
 
-- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/engine-kernel.test.ts` for: `same_seed_same_commands_same_hash`;  `failed_system_rolls_back_state_events_and_rng`;  `systems_execute_in_declared_order`;  `future_phase_output_is_not_visible_early`..
+- [ ] **Step 1: Write failing tests** in `tests/integration/simulation/engine-kernel.test.ts` covering: `same_seed_same_commands_same_hash`, `failed_system_rolls_back_state_events_and_rng`, `systems_execute_in_declared_order`, `future_phase_output_is_not_visible_early`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
@@ -159,18 +159,18 @@ Create `src/simulation/index.ts`, `tests/simulation/headless-runner.ts`, and eng
 **Interfaces:**
 Export `createCampaign`, `submitCommand`, `advanceDays`, `getSnapshot`, `hashWorldState`; keep public API free of browser globals.
 
-- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/engine-boundary.test.ts` for: `runs_365_days_headlessly`;  `rejects_stale_campaign_revision`;  `engine_import_graph_has_no_ui_or_platform_dependencies`..
+- [ ] **Step 1: Write failing tests** in `tests/unit/simulation/engine-boundary.test.ts` covering: `runs_365_days_headlessly`, `rejects_stale_campaign_revision`, `engine_import_graph_has_no_ui_or_platform_dependencies`.
 
 - [ ] **Step 2: Run the focused tests and verify the expected failure.**
 
-Run: `npm run test -- tests/simulation/engine-boundary.test.ts && npm run typecheck`  
+Run: `npx vitest run tests/unit/simulation/engine-boundary.test.ts && npm run typecheck`  
 Expected: FAIL because the target behavior is not implemented. Record the observed failure before proceeding.
 
 - [ ] **Step 3: Implement the minimum production code** in the exact files listed above. Keep the public interface stable and preserve the global constraints.
 
 - [ ] **Step 4: Run focused tests and the relevant subsystem suite.**
 
-Run: `npm run test -- tests/simulation/engine-boundary.test.ts && npm run typecheck`  
+Run: `npx vitest run tests/unit/simulation/engine-boundary.test.ts && npm run typecheck`  
 Expected: PASS with no skipped assertions or swallowed errors.
 
 - [ ] **Step 5: Run typecheck and inspect the diff.**
