@@ -81,9 +81,9 @@ Synthetic fixture:
 - Working-age population: 1,000,000 persons.
 - Civilian labor participation: 60%, or 600,000 workers.
 - Active/training military before order: 20,000.
-- Factory sector needs 100,000 workers for full labor coverage.
+- Factory sector has 120,000 assigned workers; 100,000 are needed for full labor coverage.
 - Factory output at full labor coverage: 1,000 units/day.
-- Broad mobilization adds 30,000 people to training/active pools.
+- Broad mobilization adds 30,000 people to training/active pools, including 25,000 workers taken from this factory labor pool and 5,000 from other civilian sectors.
 
 Before:
 - Available civilian labor = 600,000 - 20,000 = 580,000.
@@ -92,8 +92,8 @@ Before:
 
 After:
 - Available civilian labor = 550,000.
-- If factory allocation falls to 95,000, labor coverage = 0.95.
-- Output = 950 units/day if other inputs remain unchanged.
+- Factory allocation = 120,000 - 25,000 = 95,000.
+- Factory labor coverage = 0.95 and output = 950 units/day if other inputs remain unchanged.
 - Tax receipts fall with output/income; training expenditure rises; wage pressure may rise.
 
 Test: retrying the same mobilization command with the same idempotency key cannot remove the same 30,000 people twice.
