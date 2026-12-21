@@ -108,3 +108,14 @@ If balance > 0, repay debt by `min(debt, balance)`; residual becomes treasury/re
 A price update is applied only when market data for the commodity is valid. With no supply and positive demand, use a configured scarcity ceiling and record unmet demand; never divide by zero. With both demand and supply zero, price is unchanged.
 
 The daily stockpile ledger distinguishes physical location/status: national depot, provincial depot, in-transit, unit-held, repair, captured and reserved. Reservation is not a second physical quantity. Transfers debit source when shipped and credit destination only when received; losses in transit are explicit.
+
+
+## Economic information and actor knowledge
+
+Actual province output, inventories, reserves, production capacity, industrial bottlenecks, tax base and trade flows belong to the World Baseline / authoritative WorldState. Each government and AI sees only the economic information available to it: published national accounts, customs/trade reports, market prices, public budgets, licensed data, diplomatic reports and its own administrative records.
+
+Do not expose another state's true province production, stockpile, reserve, industrial readiness, resource deposits, or fiscal distress directly to an AI planner. External indicators may be incomplete, delayed, differently defined, or strategically manipulated. Store actor-scoped estimates, ranges, confidence and observation periods. Distinguish an actual value from an actor's forecast or belief.
+
+A post-epoch historical revision can improve the factual World Baseline only when it describes the 2025 epoch and provenance/licence are valid. It cannot retroactively provide the AI with a data vintage that was unavailable at campaign start. Initial AI economic decisions use the information state available to that actor by 2025-01-01; later publications or observations arrive through dated knowledge events.
+
+Acceptance: private inventories and accounts are hidden across actors; public releases become visible only from their availability date; actor-specific estimates do not mutate actual economy values; unknown is not interpreted as zero.
