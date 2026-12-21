@@ -1,0 +1,137 @@
+{
+  "manifestVersion": "source-manifest-2025-candidate-v1",
+  "baselineEpoch": "2025-01-01T00:00:00.000Z",
+  "note": "Research candidates only. No external boundary package or factual bulk dataset is authorized for ingestion until exact source release, per-file licence, checksum, coverage, transformation and lineage are audited.",
+  "sources": [
+    {
+      "sourceId": "geoboundaries.gbopen.gb70",
+      "publisher": "geoBoundaries",
+      "title": "geoBoundaries gbOpen archived boundary release",
+      "sourceVersion": "gb70",
+      "releaseId": "gbOpen-gb70-2024-12-01",
+      "retrievedAt": null,
+      "publishedAt": null,
+      "validAt": null,
+      "observationPeriod": null,
+      "dataClass": "verified",
+      "accessClass": "public",
+      "license": {
+        "licenseId": null,
+        "status": "unverified",
+        "commercialUse": null,
+        "redistribution": null,
+        "attributionRequired": null,
+        "notes": "Per-boundary licences and exact archived artefact checksums have not been independently audited."
+      },
+      "sha256": null,
+      "transformationVersion": null,
+      "lineageIds": [
+        "docs/game-design/geodata-source-license-audit.md#geoboundaries"
+      ],
+      "ingestionStatus": "blocked",
+      "permittedUses": [],
+      "restrictions": [
+        "Use archived release only; do not use mutable current endpoint.",
+        "Verify each ADM0/ADM1/ADM2 file, provider metadata, exact licence and SHA-256 before ingestion."
+      ]
+    },
+    {
+      "sourceId": "natural-earth.admin-0",
+      "publisher": "Natural Earth",
+      "title": "Natural Earth low-detail overview boundaries",
+      "sourceVersion": "not-yet-pinned",
+      "releaseId": "not-yet-pinned",
+      "retrievedAt": null,
+      "publishedAt": null,
+      "validAt": null,
+      "observationPeriod": null,
+      "dataClass": "verified",
+      "accessClass": "public",
+      "license": {
+        "licenseId": "Public Domain",
+        "status": "approved",
+        "commercialUse": true,
+        "redistribution": true,
+        "attributionRequired": false,
+        "notes": "Approved only for low-LOD overview, fallback and visual QA in the design baseline."
+      },
+      "sha256": null,
+      "transformationVersion": null,
+      "lineageIds": [
+        "docs/game-design/geodata-source-license-audit.md#natural-earth"
+      ],
+      "ingestionStatus": "blocked",
+      "permittedUses": [
+        "overview-low-lod",
+        "fallback",
+        "visual-qa"
+      ],
+      "restrictions": [
+        "Exact release, file checksum and retrieval timestamp are not pinned.",
+        "Not an authoritative gameplay province or sovereignty boundary source."
+      ]
+    },
+    {
+      "sourceId": "gadm.boundaries",
+      "publisher": "GADM",
+      "title": "GADM administrative boundaries",
+      "sourceVersion": "not-pinned",
+      "releaseId": "not-pinned",
+      "retrievedAt": null,
+      "publishedAt": null,
+      "validAt": null,
+      "observationPeriod": null,
+      "dataClass": "verified",
+      "accessClass": "restricted",
+      "license": {
+        "licenseId": null,
+        "status": "requires-permission",
+        "commercialUse": null,
+        "redistribution": null,
+        "attributionRequired": null,
+        "notes": "Written permission required for proposed commercial use."
+      },
+      "sha256": null,
+      "transformationVersion": null,
+      "lineageIds": [
+        "docs/game-design/geodata-source-license-audit.md#gadm"
+      ],
+      "ingestionStatus": "blocked",
+      "permittedUses": [],
+      "restrictions": [
+        "Do not ingest or distribute without written permission covering intended commercial use."
+      ]
+    },
+    {
+      "sourceId": "openstreetmap.transport",
+      "publisher": "OpenStreetMap contributors",
+      "title": "OpenStreetMap transport and place features",
+      "sourceVersion": "not-pinned",
+      "releaseId": "not-pinned",
+      "retrievedAt": null,
+      "publishedAt": null,
+      "validAt": null,
+      "observationPeriod": null,
+      "dataClass": "verified",
+      "accessClass": "public",
+      "license": {
+        "licenseId": "ODbL-1.0",
+        "status": "odbl-review-required",
+        "commercialUse": null,
+        "redistribution": null,
+        "attributionRequired": true,
+        "notes": "Derivative database and share-alike implications are not resolved for this product's data package."
+      },
+      "sha256": null,
+      "transformationVersion": null,
+      "lineageIds": [
+        "docs/game-design/geodata-source-license-audit.md#openstreetmap"
+      ],
+      "ingestionStatus": "blocked",
+      "permittedUses": [],
+      "restrictions": [
+        "Isolate any future ODbL-derived database from proprietary campaign data pending legal review."
+      ]
+    }
+  ]
+}
