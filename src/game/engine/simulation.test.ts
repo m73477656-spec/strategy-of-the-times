@@ -3,7 +3,7 @@ import {
   advanceMonths,
   createInitialGame,
   improveRelations,
-  investInInfrastructure,
+  investInInfrastructure,\n  selectPlayerCountry,
   setPlayerTaxRate,
   signTradeAgreement
 } from "./model";
@@ -65,6 +65,21 @@ describe("campaign engine", () => {
     expect(result.accepted).toBe(true);
     expect(result.state.countries[player.id]?.relations[target.id]).toBe(Math.min(100, before + 8));
     expect(result.state.countries[player.id]?.treasury).toBe(player.treasury - 45);
+  });
+
+  it("allows the player to choose another country and rejects unknown IDs", () => {
+    const initial = createInitialGame();
+    const france = Object.values(initial.countries).find((country) => country.isoAlpha3 === "FRA");
+    expect(france).toBeDefined();
+    if (!france) return;
+
+    const selected = selectPlayerCountry(initial, france.id);
+    expect(selected.accepted).toBe(true);
+    expect(selected.state.playerCountryId).toBe(france.id);
+
+    const rejected = selectPlayerCountry(initial, "country.does-not-exist");
+    expect(rejected.accepted).toBe(false);
+    expect(rejected.state).toBe(initial);
   });
 
   it("prevents duplicate trade agreements", () => {
