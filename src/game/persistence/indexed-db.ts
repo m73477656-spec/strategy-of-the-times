@@ -4,7 +4,7 @@ const DATABASE_NAME = "strategy-of-the-times";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "campaigns";
 
-interface StoredCampaign {
+export interface StoredCampaign {
   id: string;
   schemaVersion: 1;
   savedAt: string;
@@ -39,23 +39,37 @@ function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
-export async function saveCampaign(state: GameState): Promise<string> {
+function completeTransaction(transaction: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB transaction failed."));
+    transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB transaction was aborted."));
+  });
+}
+
+function createSaveId(campaignId: string): string {
+  const token = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `${campaignId}-${token}`;
+}
+
+export async function saveCampaign(
+  state: GameState
+): Promise<{ id: string; savedAt: string }> {
   const database = await openDatabase();
   try {
     const transaction = database.transaction(STORE_NAME, "readwrite");
     const record: StoredCampaign = {
-      id: state.id,
+      id: createSaveId(state.id),
       schemaVersion: 1,
       savedAt: new Date().toISOString(),
       state
     };
+    const completion = completeTransaction(transaction);
     await requestResult(transaction.objectStore(STORE_NAME).put(record));
-    await new Promise<void>((resolve, reject) => {
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error("Saving campaign failed."));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Saving campaign was aborted."));
-    });
-    return record.savedAt;
+    await completion;
+    return { id: record.id, savedAt: record.savedAt };
   } finally {
     database.close();
   }
@@ -93,12 +107,9 @@ export async function deleteCampaignSave(id: string): Promise<void> {
   const database = await openDatabase();
   try {
     const transaction = database.transaction(STORE_NAME, "readwrite");
+    const completion = completeTransaction(transaction);
     transaction.objectStore(STORE_NAME).delete(id);
-    await new Promise<void>((resolve, reject) => {
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error("Deleting campaign failed."));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Deleting campaign was aborted."));
-    });
+    await completion;
   } finally {
     database.close();
   }
