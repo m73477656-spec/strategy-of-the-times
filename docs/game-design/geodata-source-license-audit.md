@@ -44,7 +44,7 @@ The archive release date is not the same as the date represented by every polygo
 
 ### geoBoundaries
 
-Official documentation describes gbOpen sources as using licences such as CC BY 4.0 or ODbL and instructs users to follow the licence and attribution listed for the individual boundary. The API exposes `boundaryLicense`, `licenseDetail`, and `licenseSource`. The top-level geoBoundaries project licence does not replace the licence of an individual boundary file.
+Official [geoBoundaries API and release documentation](https://www.geoboundaries.org/api) describes gbOpen sources as using licences such as CC BY 4.0 or ODbL and instructs users to follow the licence and attribution listed for the individual boundary. The API exposes `boundaryLicense`, `licenseDetail`, and `licenseSource`. The [geoBoundaries repository licence file](https://github.com/wmgeolab/geoBoundaries/blob/main/LICENSE) governs the repository's own materials; it does not replace the original licence of an individual boundary file.
 
 **Required policy:** no file enters a commercial content package unless its exact boundary metadata and upstream licence are archived and reviewed. If a boundary is under ODbL or another share-alike licence, legal review must decide whether the distributed geometry database is a derivative database, whether a separate database architecture is sufficient, and what machine-readable database and licence notices must accompany distribution. If the answer is unclear, exclude the file.
 
@@ -57,6 +57,7 @@ Minimum attribution record:
 
 ### Specific licence references
 
+- [geoBoundaries API / archived release metadata](https://www.geoboundaries.org/api) and [geoBoundaries repository licence file](https://github.com/wmgeolab/geoBoundaries/blob/main/LICENSE): inspect the exact archived boundary's `boundaryLicense`, `licenseDetail` and `licenseSource`; the per-file source licence governs the geometry.
 - [Creative Commons Attribution 4.0 deed](https://creativecommons.org/licenses/by/4.0/) and [legal code](https://creativecommons.org/licenses/by/4.0/legalcode): commercial copying, adaptation, and redistribution are permitted with attribution, licence link, change indication, and no implied endorsement.
 - [Open Data Commons ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/): commercial use is possible, but publicly used derivative databases have share-alike obligations; public use can require making a machine-readable database available under the applicable terms.
 - [OpenStreetMap copyright and licence summary](https://www.openstreetmap.org/copyright): OSM data is ODbL; attribution and share-alike apply.
