@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   advanceMonths,
   createInitialGame,
@@ -21,7 +21,7 @@ import { DiplomacyView } from "./views/DiplomacyView";
 import { MilitaryView } from "./views/MilitaryView";
 import { PoliticsView } from "./views/PoliticsView";
 import { OverviewView } from "./views/OverviewView";
-import "./game.css";
+import type { SimulationWorkerResponse } from "./worker/protocol";\nimport "./game.css";
 
 type ViewId = "map" | "overview" | "economy" | "diplomacy" | "military" | "politics";
 type MapMode = "flat" | "globe";
@@ -73,7 +73,7 @@ function categoryLabel(category: string): string {
 }
 
 export default function GameApp() {
-  const [game, setGame] = useState<GameState>(() => createInitialGame());
+  const [game, setGame] = useState<GameState>(() => createInitialGame());\n  const gameRef = useRef(game);\n  const workerRef = useRef<Worker | null>(null);\n  const requestIdRef = useRef(0);\n  const pendingRequestRef = useRef<number | null>(null);\n  const [isAdvancing, setIsAdvancing] = useState(false);
   const [activeView, setActiveView] = useState<ViewId>("map");
   const [selectedCountryId, setSelectedCountryId] = useState(game.playerCountryId);
   const [mapMode, setMapMode] = useState<MapMode>("flat");
