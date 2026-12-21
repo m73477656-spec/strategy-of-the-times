@@ -81,9 +81,9 @@ Each system declares ID, version, phase, read set, write set, run(context,state)
 
 ## 7. Worker protocol
 
-Requests: INIT_CAMPAIGN, SUBMIT_COMMAND, ADVANCE_TICKS, PAUSE, GET_SNAPSHOT, EXPORT_SAVE, IMPORT_SAVE. Responses: READY, COMMAND_RESULT, TICK_PROGRESS, SNAPSHOT, SAVE_DATA, ENGINE_ERROR.
+Requests: INIT_CAMPAIGN, SUBMIT_COMMAND, ADVANCE_TICKS, PAUSE, GET_SNAPSHOT, EXPORT_SAVE, IMPORT_SAVE. Responses: READY, COMMAND_RESULT, TICK_PROGRESS, SNAPSHOT, SAVE_DATA, ENGINE_ERROR. In release mode, GET_SNAPSHOT is an actor-scoped view request carrying actorId/asOfTick; it returns only that actor's permitted ActorKnowledgeReadModel projection and visible events. It must not serialize or expose raw WorldBaseline/WorldState truth to the player. Full authoritative state is available only inside the worker and through local save serialization, never through ordinary UI/AI query APIs.
 
-Worker messages are processed serially. A stale expected revision is rejected or explicitly rebased by a documented policy, never silently applied to a different world.
+Worker messages are processed serially. A stale expected revision is rejected or explicitly rebased by a documented policy, never silently applied to a different world. Snapshot filters, map overlays, country/province inspectors and event logs all use the same actor visibility policy; filtering only the AI planner while leaking hidden state through the UI is not acceptable.
 
 ## 8. Rendering
 
@@ -123,6 +123,7 @@ A failed worker restarts from last committed snapshot and RNG state. Failed tick
 - WebGL context recovery does not change simulation state.
 - Save/load round-trip preserves state hash and pending command semantics.
 - Every system write is covered by invariants and integration tests.
+- Release worker snapshots and event streams enforce actor-scoped visibility; debug omniscience is inaccessible from player and AI interfaces.
 
 ## 13. Scale architecture and subsystem cadence — v1.0
 
