@@ -4,12 +4,18 @@
 
 ## 1. AI layers
 
-Every one of 196 states is active, but expensive search is tiered. AI uses same command API and constraints as player; it never directly edits ownership, stockpiles, units or treaties.
+Every one of 196 states is active, but expensive search is tiered. AI uses the same command API and constraints as the player; it never directly edits ownership, stockpiles, units or treaties. Each planner receives only its own `ActorKnowledgeReadModel(actorId, asOfTick)`, never raw WorldBaseline/WorldState truth or another actor's private intelligence. AI can reason from incomplete, stale, disputed or incorrect reports; actual outcomes still resolve against authoritative world state.
 
 1. Strategic planner: every 30 days or major event; goals, threat, economic priorities, alliance posture and war willingness.
 2. Operational planner: weekly; fronts, production, recruitment, trade and construction; daily in active theaters.
 3. Tactical executor: daily in active war; unit orders, supply priority and local defense.
 4. Reactive handler: event-driven crisis, sanctions, invasion, shortage, coup risk and treaty trigger.
+
+## 2.1 Information boundary and perception
+
+The AI's perception is a deliberate simulation input, not a filtered UI convenience. Publicly available facts enter at their documented publication/availability time. Private reports enter only through actor-specific acquisition events. A retrospective report published after 2025-01-01 can reconstruct World Baseline truth at the epoch, but cannot become initial knowledge for the AI. Actor A's private intelligence is not visible to actor B. Enemy force size, deployment, stockpiles, mobilisation, economic capacity and diplomatic intentions are estimates with confidence/range, or explicit unknown, until observed. Unknown is never converted to zero.
+
+Planner function contracts must accept an actor-scoped read model, not an unfiltered `WorldState`. The output is still a proposed command bundle and must pass normal command validation.
 
 ## 2. Archetypes and utility
 
@@ -79,6 +85,9 @@ A country raises conscription:
 - Fixed seed/state yields identical AI proposals.
 - Increasing threat input does not reduce threat score, all else equal.
 - AI planning remains within configured benchmark budget.
+- AI cannot read hidden WorldBaseline facts outside its ActorKnowledgeReadModel.
+- A fact acquired by actor A is not visible to actor B without a valid publication/access/transfer event.
+- A late-published retrospective observation may refine WorldBaseline but does not appear in initial 2025 AI perception.
 - Combat RNG consumption does not alter demographic stream results.
 - Every global invariant is checked in daily integration fixtures.
 
