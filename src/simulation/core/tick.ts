@@ -105,9 +105,7 @@ function createReadonlyMapView<K, V>(
   systemId: string,
   resource: StateResource
 ): ReadonlyMap<K, V> {
-  let proxy: ReadonlyMap<K, V>;
-
-  proxy = new Proxy(source as Map<K, V>, {
+  const proxy: ReadonlyMap<K, V> = new Proxy(source as Map<K, V>, {
     get(target, property) {
       if (
         property === "set" ||
